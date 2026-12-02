@@ -1,7 +1,70 @@
-type SeriesSize = 'sm' | 'md' | 'lg';
+export type AIModelMode = 'ensemble' | 'holt-winters' | 'ridge-regression';
+export type VisualThemeMode = 'emerald' | 'ocean' | 'amber';
+export type ForecastHorizon = 15 | 30 | 60;
 
-export interface SimpleOptions {
-  text: string;
-  showSeriesCount: boolean;
-  seriesCountSize: SeriesSize;
+export interface SmartParkingOptions {
+  developerName: string;
+  warningThreshold: number;
+  criticalThreshold: number;
+  forecastHorizon: ForecastHorizon;
+  aiModelMode: AIModelMode;
+  visualTheme: VisualThemeMode;
+  showBenchmarkTable: boolean;
+}
+
+export interface ParkingRecord {
+  time: number;
+  district: string;
+  lotName: string;
+  occupancyRate: number;
+  trafficDensity: number;
+  pm25: number;
+  cruisingMinutes: number;
+}
+
+export interface ModelMetrics {
+  modelName: string;
+  mae: number;
+  rmse: number;
+  mape: number;
+  weight: number;
+}
+
+export interface ForecastPoint {
+  stepMinutes: number;
+  timestamp: number;
+  holtWinters: number;
+  ridgeRegression: number;
+  ensemble: number;
+  lowerBound: number;
+  upperBound: number;
+}
+
+export interface LotAnalysis {
+  district: string;
+  lotName: string;
+  latest: ParkingRecord;
+  history: ParkingRecord[];
+  forecasts: ForecastPoint[];
+  predictedEndOccupancy: number;
+  trendDelta: number;
+  metrics: {
+    holtWinters: ModelMetrics;
+    ridgeRegression: ModelMetrics;
+    ensemble: ModelMetrics;
+  };
+  status: 'optimal' | 'warning' | 'critical';
+}
+
+export interface EcoRoutingRecommendation {
+  sourceLot: string;
+  sourceDistrict: string;
+  sourcePredictedOcc: number;
+  targetLot: string;
+  targetDistrict: string;
+  targetPredictedOcc: number;
+  savedCruisingMinutes: number;
+  savedCo2Grams: number;
+  pm25ExposureLevel: 'Low' | 'Moderate' | 'High';
+  message: string;
 }

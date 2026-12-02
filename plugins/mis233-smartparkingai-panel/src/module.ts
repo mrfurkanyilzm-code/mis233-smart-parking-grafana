@@ -1,40 +1,66 @@
 import { PanelPlugin } from '@grafana/data';
-import { SimpleOptions } from './types';
+import { SmartParkingOptions } from './types';
 import { SimplePanel } from './components/SimplePanel';
 
-export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOptions((builder) => {
+export const plugin = new PanelPlugin<SmartParkingOptions>(SimplePanel).setPanelOptions((builder) => {
   return builder
     .addTextInput({
-      path: 'text',
-      name: 'Simple text option',
-      description: 'Description of panel option',
-      defaultValue: 'Default value of text input option',
-    })
-    .addBooleanSwitch({
-      path: 'showSeriesCount',
-      name: 'Show series counter',
-      defaultValue: false,
+      path: 'developerName',
+      name: 'Developer Signature Name',
+      description: 'Student full name displayed inside the panel UI (required by MIS 233)',
+      defaultValue: 'Muhammet Furkan Yılmaz',
     })
     .addRadio({
-      path: 'seriesCountSize',
-      defaultValue: 'sm',
-      name: 'Series counter size',
+      path: 'aiModelMode',
+      name: 'Client-Side AI Forecasting Model',
+      defaultValue: 'ensemble',
       settings: {
         options: [
-          {
-            value: 'sm',
-            label: 'Small',
-          },
-          {
-            value: 'md',
-            label: 'Medium',
-          },
-          {
-            value: 'lg',
-            label: 'Large',
-          },
+          { value: 'ensemble', label: 'Adaptive Ensemble (Recommended)' },
+          { value: 'holt-winters', label: 'Holt-Winters Trend' },
+          { value: 'ridge-regression', label: 'Multivariate Ridge' },
         ],
       },
-      showIf: (config) => config.showSeriesCount,
+    })
+    .addRadio({
+      path: 'forecastHorizon',
+      name: 'Prediction Horizon (Minutes)',
+      defaultValue: 30,
+      settings: {
+        options: [
+          { value: 15, label: '+15 min' },
+          { value: 30, label: '+30 min' },
+          { value: 60, label: '+60 min' },
+        ],
+      },
+    })
+    .addNumberInput({
+      path: 'warningThreshold',
+      name: 'Warning Occupancy Threshold (%)',
+      defaultValue: 75,
+      settings: { min: 40, max: 95, step: 1 },
+    })
+    .addNumberInput({
+      path: 'criticalThreshold',
+      name: 'Critical Occupancy Threshold (%)',
+      defaultValue: 90,
+      settings: { min: 50, max: 100, step: 1 },
+    })
+    .addSelect({
+      path: 'visualTheme',
+      name: 'UI Accent Theme',
+      defaultValue: 'emerald',
+      settings: {
+        options: [
+          { value: 'emerald', label: 'Eco Emerald' },
+          { value: 'ocean', label: 'Bosphorus Ocean Blue' },
+          { value: 'amber', label: 'Traffic Amber' },
+        ],
+      },
+    })
+    .addBooleanSwitch({
+      path: 'showBenchmarkTable',
+      name: 'Show Live Walk-Forward ML Benchmark',
+      defaultValue: true,
     });
 });
