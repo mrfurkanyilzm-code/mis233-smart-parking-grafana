@@ -1,0 +1,73 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "criticalThreshold": 90,
+        "developerName": "Muhammet Furkan Yılmaz",
+        "fleetVehiclesPerHour": 120,
+        "showAlertBanner": true,
+        "visualTheme": "ocean",
+        "warningThreshold": 75
+      },
+      "targets": [],
+      "title": "City-Wide Smart Parking Sustainability KPIs",
+      "type": "mis233-smartparking-kpi-panel"
+    },
+    {
+      "gridPos": {
+        "h": 19,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "aiModelMode": "ensemble",
+        "criticalThreshold": 90,
+        "developerName": "Muhammet Furkan Yılmaz",
+        "forecastHorizon": 30,
+        "showBenchmarkTable": true,
+        "visualTheme": "emerald",
+        "warningThreshold": 75
+      },
+      "targets": [],
+      "title": "AI Parking Occupancy Forecasting & Cruising Emission Forecaster",
+      "type": "mis233-smartparkingai-panel"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "mis233",
+    "smart-parking",
+    "ai",
+    "sustainability"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Istanbul Smart Parking AI & Sustainability Command Center",
+  "uid": "mis233-smart-parking-ai",
+  "version": 2
+}

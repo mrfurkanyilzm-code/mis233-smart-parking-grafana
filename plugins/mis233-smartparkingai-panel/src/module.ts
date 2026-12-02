@@ -1,38 +1,19 @@
+
 import { PanelPlugin } from '@grafana/data';
-import { SmartParkingOptions } from './types';
 import { SimplePanel } from './components/SimplePanel';
 
-export const plugin = new PanelPlugin<SmartParkingOptions>(SimplePanel).setPanelOptions((builder) => {
-  return builder
+export const plugin = new PanelPlugin<any>(SimplePanel).setPanelOptions((builder) =>
+  builder
     .addTextInput({
       path: 'developerName',
       name: 'Developer Signature Name',
-      description: 'Student full name displayed inside the panel UI (required by MIS 233)',
       defaultValue: 'Muhammet Furkan Yılmaz',
     })
-    .addRadio({
-      path: 'aiModelMode',
-      name: 'Client-Side AI Forecasting Model',
-      defaultValue: 'ensemble',
-      settings: {
-        options: [
-          { value: 'ensemble', label: 'Adaptive Ensemble (Recommended)' },
-          { value: 'holt-winters', label: 'Holt-Winters Trend' },
-          { value: 'ridge-regression', label: 'Multivariate Ridge' },
-        ],
-      },
-    })
-    .addRadio({
-      path: 'forecastHorizon',
-      name: 'Prediction Horizon (Minutes)',
-      defaultValue: 30,
-      settings: {
-        options: [
-          { value: 15, label: '+15 min' },
-          { value: 30, label: '+30 min' },
-          { value: 60, label: '+60 min' },
-        ],
-      },
+    .addNumberInput({
+      path: 'fleetVehiclesPerHour',
+      name: 'Diverted Fleet Volume (Vehicles / Hour)',
+      defaultValue: 120,
+      settings: { min: 10, max: 2000, step: 10 },
     })
     .addNumberInput({
       path: 'warningThreshold',
@@ -49,18 +30,18 @@ export const plugin = new PanelPlugin<SmartParkingOptions>(SimplePanel).setPanel
     .addSelect({
       path: 'visualTheme',
       name: 'UI Accent Theme',
-      defaultValue: 'emerald',
+      defaultValue: 'ocean',
       settings: {
         options: [
-          { value: 'emerald', label: 'Eco Emerald' },
           { value: 'ocean', label: 'Bosphorus Ocean Blue' },
+          { value: 'emerald', label: 'Eco Emerald' },
           { value: 'amber', label: 'Traffic Amber' },
         ],
       },
     })
     .addBooleanSwitch({
-      path: 'showBenchmarkTable',
-      name: 'Show Live Walk-Forward ML Benchmark',
+      path: 'showAlertBanner',
+      name: 'Show Active Congestion Alert Banner',
       defaultValue: true,
-    });
-});
+    })
+);

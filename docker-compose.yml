@@ -5,9 +5,11 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_DEFAULT_APP_MODE=development
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
-      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mis233-smartparkingai-panel,ozgur-mobility-datasource
+      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mis233-smartparkingai-panel,mis233-smartparking-kpi-panel,ozgur-mobility-datasource
     volumes:
       - ./plugins:/var/lib/grafana/plugins
+      - ./provisioning:/etc/grafana/provisioning
