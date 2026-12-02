@@ -3,3 +3,8 @@ dist/
 .DS_Store
 *.log
 .env
+
+# Grafana konteynerinin plugins içine oluşturduğu dahili dosyaları yoksay
+plugins/*
+!plugins/mis233-smartparkingai-panel/
+!plugins/ozgur-mobility-datasource/
