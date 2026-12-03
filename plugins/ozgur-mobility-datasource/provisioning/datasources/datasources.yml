@@ -1,7 +1,9 @@
 apiVersion: 1
 
+# Example provisioning for the Urban Mobility data source (no secrets required).
+# Note: the shared docker-compose.yml does not mount this folder; it is used by the plugin's own tooling.
 datasources:
-  - name: 'mobility-datasource'
+  - name: 'Urban Mobility'
     type: 'ozgur-mobility-datasource'
     access: proxy
     isDefault: false
@@ -9,6 +11,8 @@ datasources:
     version: 1
     editable: true
     jsonData:
-      path: '/resources'
-    secureJsonData:
-      apiKey: 'api-key'
+      wsUrl: 'ws://127.0.0.1:8080/v1/stream'
+      connectTimeoutMs: 5000
+      autoReconnect: true
+      maxReconnectDelayMs: 30000
+      maxReconnectAttempts: 0

@@ -1,0 +1,90 @@
+{
+  "contractName": "urban-mobility-observation",
+  "contractVersion": "1.0.0",
+  "protocol": "urban-mobility.v1",
+  "description": "Shared data contract between the Urban Mobility WebSocket server and the ozgur-mobility-datasource Grafana plugin. Canonical copy: ws-server/src/contract/. The plugin keeps a byte-identical copy that is verified by automated tests in both packages.",
+  "fields": [
+    {
+      "name": "time",
+      "kind": "time",
+      "jsonType": "integer",
+      "unit": "ms",
+      "description": "Unix epoch timestamp in milliseconds (UTC)."
+    },
+    {
+      "name": "district",
+      "kind": "string",
+      "jsonType": "string",
+      "unit": null,
+      "description": "Analytical area identifier (not necessarily an administrative district)."
+    },
+    {
+      "name": "lot_name",
+      "kind": "string",
+      "jsonType": "string",
+      "unit": null,
+      "description": "Parking facility name."
+    },
+    {
+      "name": "occupancy_rate",
+      "kind": "number",
+      "jsonType": "number",
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "description": "Share of occupied parking spaces, 0-100 %."
+    },
+    {
+      "name": "traffic_density",
+      "kind": "number",
+      "jsonType": "number",
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "description": "Relative traffic density index, 0-100 %."
+    },
+    {
+      "name": "pm25",
+      "kind": "number",
+      "jsonType": "number",
+      "unit": "µg/m³",
+      "min": 15,
+      "max": 120,
+      "description": "Simulated PM2.5 mass concentration in µg/m³ (a concentration, not an emission quantity)."
+    },
+    {
+      "name": "cruising_minutes",
+      "kind": "number",
+      "jsonType": "number",
+      "unit": "min",
+      "min": 2,
+      "max": 25,
+      "description": "Simulated average parking search (cruising) duration in minutes."
+    }
+  ],
+  "districts": ["Beşiktaş", "Kadıköy", "Levent", "Şişli"],
+  "time": {
+    "minEpochMs": 946684800000,
+    "maxFutureSkewMs": 86400000
+  },
+  "lotName": {
+    "minLength": 1,
+    "maxLength": 120,
+    "forbiddenCharacters": ["|"]
+  },
+  "streaming": {
+    "tickMs": 1000,
+    "allowedIntervalsMs": [1000, 2000, 5000, 10000, 30000, 60000],
+    "historyResolutionMs": 60000
+  },
+  "lots": [
+    { "district": "Beşiktaş", "lot_name": "Beşiktaş Çarşı Katlı Otoparkı" },
+    { "district": "Beşiktaş", "lot_name": "Beşiktaş İskele Açık Otoparkı" },
+    { "district": "Kadıköy", "lot_name": "Kadıköy Rıhtım İSPARK" },
+    { "district": "Kadıköy", "lot_name": "Kadıköy Bahariye Katlı Otoparkı" },
+    { "district": "Levent", "lot_name": "Levent Metro & Plaza Garajı" },
+    { "district": "Levent", "lot_name": "Levent Büyükdere Ofis Otoparkı" },
+    { "district": "Şişli", "lot_name": "Nişantaşı Valikonağı Otoparkı" },
+    { "district": "Şişli", "lot_name": "Şişli Mecidiyeköy Katlı Otoparkı" }
+  ]
+}
