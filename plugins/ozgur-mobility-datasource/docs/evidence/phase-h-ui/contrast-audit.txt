@@ -1,0 +1,20 @@
+Phase H colour-contrast audit (2026-12-03), real Grafana 13.3.2 in Chromium, 1440x1000.
+
+Method: every visible element with its own text inside the plugin's editors
+([data-testid="mobility-config-editor"], [data-testid="mobility-query-editor"]); foreground colour
+alpha-blended over the effective background (computed styles); WCAG 2.x contrast ratio; required
+4.5:1 (3:1 for large text). Disabled controls are exempt under WCAG and were skipped. Theme chosen
+with Grafana's ?theme= URL parameter.
+
+CONTRAST dark config: 20 text elements, min 5.32, failures: none
+CONTRAST dark config with warnings/errors: 23 text elements, min 5.32, failures: none
+CONTRAST dark query editor: 10 text elements, min 5.32, failures: none
+CONTRAST dark query editor with warning/error: 11 text elements, min 5.32, failures: none
+CONTRAST light config: 20 text elements, min 6.48, failures: none
+CONTRAST light config with warnings/errors: 23 text elements, min 4.54 (Grafana's own field error label), failures: none
+CONTRAST light query editor: 10 text elements, min 6.48, failures: none
+CONTRAST light query editor with warning/error: 11 text elements, min 4.54 (Grafana's own field error label), failures: none
+
+Since Phase I this check is automated with axe-core (tests/accessibility.spec.ts): WCAG 2.0/2.1 A and
+AA rules, including color-contrast, in both themes. A verification run checked 14 rules on 75 nodes
+of the config editor and reported a deliberately planted unlabelled input as a "label" violation.

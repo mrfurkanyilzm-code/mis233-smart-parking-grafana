@@ -1,115 +1,276 @@
-# Grafana data source plugin template
+# Urban Mobility WebSocket Data Source for Grafana
 
-This template is a starting point for building a Data Source Plugin for Grafana.
+**Smart Parking & Urban Mobility Intelligence** · MIS 233 Advanced Web Development, Boğaziçi University,
+Fall 2026 · **Developed by Özgür Keş**
 
-## What are Grafana data source plugins?
+A custom Grafana data source plugin (`ozgur-mobility-datasource`) that streams parking occupancy,
+traffic density, PM2.5 concentration and parking search duration for four Istanbul analytical areas
+(Beşiktaş, Kadıköy, Levent, Şişli) over a real WebSocket connection. It feeds native Grafana panels and
+the **Smart Parking AI panel** by Muhammet Furkan Yılmaz through a fixed seven-field data contract.
 
-Grafana supports a wide range of data sources, including Prometheus, MySQL, and even Datadog. There’s a good chance you can already visualize metrics from the systems you have set up. In some cases, though, you already have an in-house metrics solution that you’d like to add to your Grafana dashboards. Grafana Data Source Plugins enables integrating such solutions with Grafana.
+> **Simulated data.** Every value comes from the documented simulation in
+> [`ws-server`](../../ws-server/docs/SIMULATION.md). No real municipal sensors are used. "Live" means
+> real-time transmission of simulated values. PM2.5 _concentration_ is not an emission quantity, and
+> relationships in the simulation are modelling assumptions, not research findings.
 
-## Getting started
+![Example dashboard with a Table and a per-facility Time series](docs/evidence/final-checks/example-dashboard-import.png)
 
-### Frontend
+## Contents
 
-1. Install dependencies
+1. [Components](#components)
+2. [Architecture](#architecture)
+3. [Requirements](#requirements)
+4. [Installation and start-up](#installation-and-start-up)
+5. [Configuration](#configuration)
+6. [Using the query editor](#using-the-query-editor)
+7. [Data contract](#data-contract)
+8. [Error handling](#error-handling)
+9. [Testing](#testing)
+10. [Assumptions and limitations](#assumptions-and-limitations)
+11. [Security](#security)
+12. [Course requirements and targeted bonus categories](#course-requirements-and-targeted-bonus-categories)
+13. [Documentation index](#documentation-index)
 
-   ```bash
-   npm install
-   ```
+## Components
 
-2. Build plugin in development mode and run in watch mode
+| Component                         | Location                                           | Technology                           | Owner                  |
+| --------------------------------- | -------------------------------------------------- | ------------------------------------ | ---------------------- |
+| Urban Mobility WebSocket server   | [`ws-server/`](../../ws-server/README.md)          | Node.js 24, TypeScript, `ws`         | Özgür Keş              |
+| Urban Mobility data source plugin | `plugins/ozgur-mobility-datasource/` (this folder) | Grafana plugin SDK 13.2, React, RxJS | Özgür Keş              |
+| Smart Parking AI panel            | `plugins/mis233-smartparkingai-panel/`             | Grafana panel plugin                 | Muhammet Furkan Yılmaz |
 
-   ```bash
-   npm run dev
-   ```
+## Architecture
 
-3. Build plugin in production mode
+```mermaid
+flowchart LR
+  subgraph Mac["Developer's Mac"]
+    subgraph Server["ws-server (127.0.0.1:8080)"]
+      SIM["Seeded simulation<br/>one world, 1 s ticks"] --> HIST["Bounded history<br/>1-minute resolution"]
+      SIM --> WS["/v1/stream<br/>urban-mobility.v1"]
+      HIST --> WS
+      HEALTH["GET /healthz"]
+    end
+    subgraph Browser["Browser (Grafana UI)"]
+      DS["Urban Mobility data source<br/>one shared WebSocket per data source"]
+      DS -->|"DataFrames: 7 contract fields"| AI["Smart Parking AI panel"]
+      DS --> NATIVE["Table / Time series"]
+    end
+    WS <-->|"WebSocket (JSON)"| DS
+  end
+  GRAFANA["Grafana container<br/>127.0.0.1:3000"] -->|"serves the plugin code"| Browser
+```
 
-   ```bash
-   npm run build
-   ```
+- The plugin is **frontend-only**: the WebSocket is opened by the browser, not by the Grafana container.
+  `ws://127.0.0.1:8080` therefore refers to your own computer, and the shared Docker Compose file does
+  not need to change.
+- All queries of a data source share **one** socket. Grafana may create several `DataSource` instances
+  for the same data source; they share the connection, too.
+- Live queries receive the requested history first, then continuous updates. Rows are deduplicated by
+  the composite key `(time, district, lot_name)` and bounded by **Max rows**.
 
-4. Run the tests (using Jest)
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · protocol:
+[ws-server/docs/PROTOCOL.md](../../ws-server/docs/PROTOCOL.md).
 
-   ```bash
-   # Runs the tests and watches for changes, requires git init first
-   npm run test
+## Requirements
 
-   # Exits after running all the tests
-   npm run test:ci
-   ```
+- macOS (tested on Apple Silicon, macOS 27), Node.js 24 (≥ 24.5) and npm
+- Docker Desktop / Docker Engine with Docker Compose (Grafana runs in a container)
+- Grafana ≥ 13.2 (the shared `docker-compose.yml` pins `grafana/grafana:13.3.2`, the tested version)
 
-5. Spin up a Grafana instance and run the plugin inside it (using Docker)
+## Installation and start-up
 
-   ```bash
-   npm run server
-   ```
+Run the commands from the repository root (`~/Projects/mis233-smart-parking-grafana`). Each block can
+be pasted into the macOS Terminal.
 
-6. Run the E2E tests (using Playwright)
+### 1. Build the plugin
 
-   ```bash
-   # Spins up a Grafana instance first that we tests against
-   npm run server
+```bash
+cd plugins/ozgur-mobility-datasource
+npm ci            # installs the exact locked dependencies (install scripts are disabled by .npmrc)
+npm run build     # production build into dist/
+cd ../..
+```
 
-   # If you wish to start a certain Grafana version. If not specified will use latest by default
-   GRAFANA_VERSION=11.3.0 npm run server
+`npm run dev` rebuilds on every file change during development.
 
-   # Starts the tests
-   npm run e2e
-   ```
+The production build in `dist/` is committed (team decision), so Grafana can load the plugin from a
+fresh clone without building. After changing the source, run `npm run build` again and commit the
+changed `dist/` files together with the source.
 
-7. Run the linter
+### 2. Start the WebSocket server
 
-   ```bash
-   npm run lint
+```bash
+cd ws-server
+npm ci
+npm run build
+npm start         # listens on ws://127.0.0.1:8080/v1/stream; stop with Ctrl + C
+```
 
-   # or
+Check it from a second Terminal window: `curl -s http://127.0.0.1:8080/healthz`. Server options
+(port, seed, history length, origins, limits) are listed in the [ws-server README](../../ws-server/README.md).
 
-   npm run lint:fix
-   ```
+### 3. Start Grafana
 
-# Distributing your plugin
+```bash
+docker compose up -d
+```
 
-When distributing a Grafana plugin either within the community or privately the plugin must be signed so the Grafana application can verify its authenticity. This can be done with the `@grafana/sign-plugin` package.
+The shared `docker-compose.yml` binds Grafana to `127.0.0.1:3000` only, so it is reachable from your
+own computer and not from the local network. It runs `grafana/grafana:13.3.2` with anonymous **Admin**
+access and the default `admin`/`admin` login for local development, and mounts `./plugins` and
+`./provisioning`. Check the binding with `docker port mis233-grafana`; the expected output is
+`3000/tcp -> 127.0.0.1:3000`.
 
-_Note: It's not necessary to sign a plugin during development. The docker development environment that is scaffolded with `@grafana/create-plugin` caters for running the plugin without a signature._
+Open <http://127.0.0.1:3000>. After rebuilding the plugin, reload the browser page. After changing
+`src/plugin.json`, restart Grafana with `docker restart mis233-grafana`.
 
-## Initial steps
+### 4. The data source
 
-Before signing a plugin please read the Grafana [plugin publishing and signing criteria](https://grafana.com/legal/plugins/#plugin-publishing-and-signing-criteria) documentation carefully.
+The shared `provisioning/datasources/urban-mobility.yml` creates the data source **OZGUR Urban
+Mobility** (uid `ozgur-urban-mobility`, default data source) when Grafana starts. It uses the default
+endpoint `ws://127.0.0.1:8080/v1/stream`. The provisioned dashboard _Istanbul Smart Parking AI &
+Sustainability Command Center_ queries it with _Metric = All metrics_.
 
-`@grafana/create-plugin` has added the necessary commands and workflows to make signing and distributing a plugin via the grafana plugins catalog as straightforward as possible.
+1. **Connections → Data sources → OZGUR Urban Mobility**. Provisioned data sources are read-only in
+   the UI.
+2. Click **Test**. A real connection is opened; the result shows the server version, protocol,
+   contract version, the number of facilities and districts, the data provenance and the round-trip time.
 
-Before signing a plugin for the first time please consult the Grafana [plugin signature levels](https://grafana.com/legal/plugins/#what-are-the-different-classifications-of-plugins) documentation to understand the differences between the types of signature level.
+To add another instance by hand: **Connections → Data sources → Add new data source → Urban Mobility
+(WebSocket)**, leave the endpoint empty and click **Save & test**. The example in
+[`provisioning/datasources/datasources.yml`](provisioning/datasources/datasources.yml) shows every
+setting; the shared provisioning file is the one Grafana reads.
 
-1. Create a [Grafana Cloud account](https://grafana.com/signup).
-2. Make sure that the first part of the plugin ID matches the slug of your Grafana Cloud account.
-   - _You can find the plugin ID in the `plugin.json` file inside your plugin directory. For example, if your account slug is `acmecorp`, you need to prefix the plugin ID with `acmecorp-`._
-3. Create a Grafana Cloud API key with the `PluginPublisher` role.
-4. Keep a record of this API key as it will be required for signing a plugin
+## Configuration
 
-## Signing a plugin
+| Setting                    | Default                         | Allowed values                                  | Purpose                                                                |
+| -------------------------- | ------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------- |
+| WebSocket endpoint         | `ws://127.0.0.1:8080/v1/stream` | `ws://` or `wss://`, no credentials or fragment | Server address, as seen **from the browser**                           |
+| Connection timeout         | 5000 ms                         | 1000–30000 ms                                   | Time to open the socket and receive the server `hello`                 |
+| Reconnect automatically    | on                              | on / off                                        | Retry after unexpected disconnects                                     |
+| Maximum reconnect delay    | 30000 ms                        | 1000–120000 ms                                  | Upper bound of the exponential backoff (±20 % jitter, starting at 1 s) |
+| Maximum reconnect attempts | 0 (unlimited)                   | 0–1000                                          | Consecutive failures before the query reports an error                 |
 
-### Using Github actions release workflow
+Invalid values are explained next to the field. An unencrypted `ws://` endpoint on another computer
+shows a warning. The plugin stores no secrets: all settings are non-sensitive `jsonData`.
 
-If the plugin is using the github actions supplied with `@grafana/create-plugin` signing a plugin is included out of the box. The [release workflow](./.github/workflows/release.yml) can prepare everything to make submitting your plugin to Grafana as easy as possible. Before being able to sign the plugin however a secret needs adding to the Github repository.
+## Using the query editor
 
-1. Please navigate to "settings > secrets > actions" within your repo to create secrets.
-2. Click "New repository secret"
-3. Name the secret "GRAFANA_API_KEY"
-4. Paste your Grafana Cloud API key in the Secret field
-5. Click "Add secret"
+| Field    | Options                                                                                                                                       | Notes                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| District | All districts, Beşiktaş, Kadıköy, Levent, Şişli                                                                                               | Each district has two parking facilities                                                                       |
+| Metric   | **All metrics (AI panel compatible)**, Parking occupancy (%), Traffic density (%), PM2.5 concentration (µg/m³), Parking search duration (min) | Only _All metrics_ returns the full contract; single metrics show a compatibility warning                      |
+| Mode     | Live, Snapshot                                                                                                                                | Live: history for the time range, then continuous updates. Snapshot: history only                              |
+| Interval | 1, 2, 5, 10, 30, 60 s                                                                                                                         | Live mode only; how often the server sends updates                                                             |
+| Max rows | 100–10000 (default 2000)                                                                                                                      | Oldest rows are dropped first. The editor shows how long this lasts, e.g. "2000 rows ≈ 21 min of live updates" |
 
-#### Push a version tag
+The footer shows the live connection state (Not connected, Connecting, Connected, Reconnecting,
+Connection failed), the "Simulated data" label and the attribution. Time-range rules:
 
-To trigger the workflow we need to push a version tag to github. This can be achieved with the following steps:
+- A range that ends now (for example _Last 1 hour_) streams live with a sliding window of the same width.
+- A range that ended more than 60 s ago returns a **historical snapshot** and says so.
+- A range in the future returns no data, with an explanation.
+- History has one-minute resolution and is bounded by the server's window (360 minutes by default).
 
-1. Run `npm version <major|minor|patch>`
-2. Run `git push origin main --follow-tags`
+For a per-facility chart, choose one metric, a **Time series** visualization and the Grafana
+transformation **Partition by values** on `lot_name`.
 
-## Learn more
+## Data contract
 
-Below you can find source code for existing app plugins and other related documentation.
+Every complete observation has exactly these fields, in this order:
 
-- [Basic data source plugin example](https://github.com/grafana/grafana-plugin-examples/tree/master/examples/datasource-basic#readme)
-- [`plugin.json` documentation](https://grafana.com/developers/plugin-tools/reference/plugin-json)
-- [How to sign a plugin?](https://grafana.com/developers/plugin-tools/publish-a-plugin/sign-a-plugin)
+| Field              | Grafana type | Unit                    | Range                            |
+| ------------------ | ------------ | ----------------------- | -------------------------------- |
+| `time`             | time         | Unix epoch milliseconds | —                                |
+| `district`         | string       | —                       | Beşiktaş, Kadıköy, Levent, Şişli |
+| `lot_name`         | string       | —                       | one of 8 facility names          |
+| `occupancy_rate`   | number       | percent                 | 0–100                            |
+| `traffic_density`  | number       | percent                 | 0–100                            |
+| `pm25`             | number       | µg/m³                   | 15–120                           |
+| `cruising_minutes` | number       | minutes                 | 2–25                             |
+
+The contract is defined once in `mobility-contract.json` and kept identical in both packages by
+automated checks. Full description, frame metadata and the change procedure:
+[docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md). For the AI panel: [docs/TEAMMATE_INTEGRATION.md](docs/TEAMMATE_INTEGRATION.md).
+
+## Error handling
+
+- **No fallback data.** The plugin never invents values. Connection problems are always visible.
+- While the server is unreachable, the last data **stays on screen, marked as stale** (panel warning
+  and `meta.custom.connection.stale = true`); the query keeps streaming and reconnects automatically.
+  After reconnecting, only the missing gap is requested.
+- Permanent problems (reconnect attempts exhausted, protocol mismatch, rejected query) end the query
+  with a Grafana error message.
+- Invalid server messages are ignored and counted; invalid observations are dropped and reported.
+
+The full state model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#5-error-handling-and-recovery).
+
+## Testing
+
+| Suite                                                              | Command                                              | Result (2026-12-03)                                 |
+| ------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------- |
+| Plugin unit and integration tests (Jest)                           | `npm run test:ci`                                    | **170/170** passed, 12 suites; 95.4 % line coverage |
+| Plugin end-to-end tests (Playwright, real Grafana and real server) | `npx playwright test`                                | **19/19** passed (incl. 4 accessibility scans)      |
+| ws-server tests (`node:test`, real sockets)                        | `npm test` in `ws-server/`                           | **140/140** passed; 98.1 % line coverage            |
+| Type checking, lint, production build                              | `npm run typecheck`, `npm run lint`, `npm run build` | all pass                                            |
+
+How to run each suite, what it covers, and the long-running, performance and accessibility
+measurements: [docs/TESTING.md](docs/TESTING.md). Raw outputs and screenshots are in
+[docs/evidence](docs/evidence/README.md).
+
+## Assumptions and limitations
+
+- **Simulated data only.** Facility names are representative. The simulation's relationships
+  (for example between occupancy, cruising time and PM2.5) are modelling assumptions and do not show
+  that the same relationships exist in Istanbul. See [SIMULATION.md](../../ws-server/docs/SIMULATION.md).
+- **Frontend streaming.** Queries run in the browser, so Grafana alerting, server-side expressions,
+  reporting and public dashboards cannot use this data source ("Alerting: Not supported").
+- **Local development service.** The server has no authentication; it is meant for `127.0.0.1`.
+- **Bounded history.** One-minute resolution, at most 1440 minutes (default 360). A restarted server
+  builds a new simulated world; rows already on screen are kept, new rows come from the new world.
+- **Max rows is a memory bound.** At 1 s with all districts, 8 rows arrive per second, so older rows
+  (including history) are replaced quickly; the editor shows the resulting time span.
+- **Single metric ≠ AI panel input.** Only _All metrics_ is compatible with the AI panel.
+- Tested on macOS with Chromium and Grafana 13.3.2; other platforms were not tested.
+
+## Security
+
+Loopback binding, browser `Origin` allow-list, strict message validation, size and rate limits,
+bounded memory, no secrets, Grafana bound to `127.0.0.1`, and a dependency audit with explanations:
+[docs/SECURITY.md](docs/SECURITY.md).
+
+## Course requirements and targeted bonus categories
+
+These are the categories the project targets; grading is the instructor's decision.
+
+| Requirement / category                     | Where it is met                                                                                                                                                                                                                | Evidence                                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Plugin builds and runs in Grafana          | `npm run build`; loaded in Grafana 13.3.2                                                                                                                                                                                      | e2e test "plugin is installed"; [final checks](docs/evidence/final-checks)           |
+| Full name visible in the plugin            | "Developed by Özgür Keş" in the config and query editors                                                                                                                                                                       | e2e tests; [screenshots](docs/evidence/phase-h-ui/after)                             |
+| Custom Data Source Plugin (+5)             | This plugin: config editor, query editor, `query()`, `testDatasource()`                                                                                                                                                        | [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                              |
+| WebSocket-based live data (+5)             | Real WebSocket server and streaming queries (`LoadingState.Streaming`)                                                                                                                                                         | e2e tests on the wire messages; [30-minute soak](docs/evidence/phase-f-soak/run.txt) |
+| Advanced Data Source Operations (up to +5) | Live/snapshot modes, history back-fill, time-range semantics, district and metric filtering, deduplication, bounded buffers, shared connection, reconnection with gap fill, stale-data handling, connection status, validation | [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                              |
+| Good Code Quality (up to +3)               | TypeScript strict, lint, pure tested modules, shared contract with consistency checks, accessibility (WCAG AA) in both themes                                                                                                  | [TESTING.md](docs/TESTING.md)                                                        |
+| Automated Tests (+1)                       | 170 Jest + 19 Playwright + 140 `node:test` tests                                                                                                                                                                               | [final checks](docs/evidence/final-checks)                                           |
+
+Screenshots and the demonstration video: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
+
+## Documentation index
+
+| Document                                                                                                                                               | Content                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                                           | Design, modules, streaming lifecycle, error handling, resource management                               |
+| [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)                                                                                                         | Fields, DataFrame shape, metadata, contract files and change procedure                                  |
+| [docs/TEAMMATE_INTEGRATION.md](docs/TEAMMATE_INTEGRATION.md)                                                                                           | How the Smart Parking AI panel consumes the frames; coordination notes                                  |
+| [docs/INTEGRATION_HANDOFF.md](docs/INTEGRATION_HANDOFF.md)                                                                                             | Combined-system test with both Smart Parking panels: prioritised findings (P0/P1/P2) and remaining work |
+| [docs/TESTING.md](docs/TESTING.md)                                                                                                                     | Test suites, commands, results, soak, performance, accessibility                                        |
+| [docs/SECURITY.md](docs/SECURITY.md)                                                                                                                   | Threat model, controls, dependency audit                                                                |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)                                                                                                     | Symptoms, causes and fixes                                                                              |
+| [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)                                                                                                               | Screenshot and demo-video instructions                                                                  |
+| [docs/DOCKER_EVALUATION.md](docs/DOCKER_EVALUATION.md)                                                                                                 | Whether and how to containerise the WebSocket server                                                    |
+| [docs/examples/smart-parking-dashboard.json](docs/examples/smart-parking-dashboard.json)                                                               | Importable example dashboard                                                                            |
+| [ws-server/README.md](../../ws-server/README.md), [PROTOCOL.md](../../ws-server/docs/PROTOCOL.md), [SIMULATION.md](../../ws-server/docs/SIMULATION.md) | Server, protocol and simulation model                                                                   |
+
+## License
+
+Apache License 2.0 (see [LICENSE](LICENSE), inherited from the Grafana plugin template).

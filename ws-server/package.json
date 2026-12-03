@@ -1,0 +1,29 @@
+{
+  "name": "mobility-ws-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WebSocket server that streams simulated urban mobility observations (MIS 233 Smart Parking & Urban Mobility Intelligence).",
+  "type": "module",
+  "author": "Özgür Keş",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.5"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "build": "node -e \"process.getBuiltinModule('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.ts\"",
+    "contract:check": "node --test test/contract-consistency.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/ws": "8.18.2",
+    "typescript": "5.9.2"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  }
+}

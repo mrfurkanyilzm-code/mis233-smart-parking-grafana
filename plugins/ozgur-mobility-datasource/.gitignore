@@ -29,8 +29,11 @@ lib-cov
 # Coverage directory used by tools like istanbul
 coverage
 
-# Compiled binary addons (https://nodejs.org/api/addons.html)
-dist/
+# Production build: committed by team decision, so Grafana loads the plugin from a fresh clone.
+# Rebuild with `npm run build` and commit dist/ together with every source change.
+# (This re-includes the folder that the repository's root .gitignore excludes.)
+!/dist/
+
 artifacts/
 work/
 ci/

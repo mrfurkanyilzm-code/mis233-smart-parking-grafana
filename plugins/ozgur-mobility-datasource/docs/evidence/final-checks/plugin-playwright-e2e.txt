@@ -1,0 +1,28 @@
+
+Running 19 tests using 4 workers
+
+  ✓   1 [auth] › node_modules/@grafana/plugin-e2e/dist/auth/auth.setup.js:5:7 › authenticate (71ms)
+@grafana/plugin-e2e: using runtime selectors from http://127.0.0.1:3000/public/build/e2e-selectors.json.
+@grafana/plugin-e2e: using runtime selectors from http://127.0.0.1:3000/public/build/e2e-selectors.json.
+@grafana/plugin-e2e: using runtime selectors from http://127.0.0.1:3000/public/build/e2e-selectors.json.
+@grafana/plugin-e2e: using runtime selectors from http://127.0.0.1:3000/public/build/e2e-selectors.json.
+  ✓   4 [chromium] › tests/accessibility.spec.ts:15:3 › the config editor has no accessibility violations in the dark theme (2.9s)
+  ✓   6 [chromium] › tests/configEditor.spec.ts:4:1 › the plugin is installed in Grafana with its metadata (8ms)
+  ✓   5 [chromium] › tests/accessibility.spec.ts:15:3 › the config editor has no accessibility violations in the light theme (3.0s)
+  ✓   2 [chromium] › tests/accessibility.spec.ts:31:3 › the query editor has no accessibility violations in the dark theme (4.1s)
+  ✓   3 [chromium] › tests/accessibility.spec.ts:31:3 › the query editor has no accessibility violations in the light theme (4.2s)
+  ✓   7 [chromium] › tests/configEditor.spec.ts:16:1 › the config editor shows the attribution, the simulated-data notice and the default endpoint (1.5s)
+  ✓   8 [chromium] › tests/configEditor.spec.ts:30:1 › Save & test connects to the real server over WebSocket (2.3s)
+  ✓   9 [chromium] › tests/configEditor.spec.ts:51:1 › Save & test reports an unreachable server as an error (1.6s)
+  ✓  10 [chromium] › tests/configEditor.spec.ts:66:1 › an invalid endpoint is rejected inline before saving (1.6s)
+  ✓  12 [chromium] › tests/liveStream.spec.ts:52:3 › live streaming in a real Grafana panel › new observations appear in the panel while it is open (2.7s)
+  ✓  14 [chromium] › tests/liveStream.spec.ts:102:3 › live streaming in a real Grafana panel › a single numeric metric renders as a Time series graph (2.3s)
+  ✓  13 [chromium] › tests/liveStream.spec.ts:73:3 › live streaming in a real Grafana panel › the district filter limits the stream and the panel to one district (2.4s)
+  ✓  17 [chromium] › tests/queryEditor.spec.ts:5:1 › the query editor shows the AI-compatible defaults, the live status and the attribution (2.0s)
+  ✓  18 [chromium] › tests/queryEditor.spec.ts:27:1 › an invalid row limit is explained inline and is not sent to the server (2.9s)
+  ✓  15 [chromium] › tests/liveStream.spec.ts:125:3 › live streaming in a real Grafana panel › a lost server is reported, the last data stays visible and the stream recovers (5.8s)
+  ✓  11 [chromium] › tests/liveStream.spec.ts:20:3 › live streaming in a real Grafana panel › the default query streams live observations with all seven contract fields (9.5s)
+  ✓  19 [chromium] › tests/queryEditor.spec.ts:57:1 › snapshot mode hides the interval and asks the server for history only (1.4s)
+  ✓  16 [chromium] › tests/liveStream.spec.ts:163:3 › live streaming in a real Grafana panel › ending a live query releases the server subscription and then the socket (13.0s)
+
+  19 passed (22.0s)

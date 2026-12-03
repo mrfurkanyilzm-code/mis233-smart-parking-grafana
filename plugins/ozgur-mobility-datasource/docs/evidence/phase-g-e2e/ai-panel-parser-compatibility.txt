@@ -1,0 +1,10 @@
+  console.log
+    {"frameRows":496,"fields":["time:time","district:string","lot_name:string","occupancy_rate:number","traffic_density:number","pm25:number","cruising_minutes:number"],"parsedRecords":496,"builtInFallbackUsed":false,"lotsAnalysed":8,"sample":[{"lot":"Şişli Mecidiyeköy Katlı Otoparkı","latest":81,"predicted":81.35,"status":"warning"},{"lot":"Levent Metro & Plaza Garajı","latest":79.1,"predicted":79.39,"status":"optimal"}]}
+
+      at Object.log (<scratch>/furkan-compat/compat.test.ts:36:13)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        1.086 s
+Ran all test suites.

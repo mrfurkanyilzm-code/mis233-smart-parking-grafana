@@ -1,15 +1,26 @@
 {
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "datasource",
-  "name": "Mobility-Datasource",
+  "name": "Urban Mobility (WebSocket)",
   "id": "ozgur-mobility-datasource",
   "metrics": true,
+  "streaming": true,
   "info": {
-    "description": "",
+    "description": "Streams simulated parking occupancy, traffic density, PM2.5 concentration and parking search duration for four Istanbul areas over WebSocket. MIS 233 Smart Parking & Urban Mobility Intelligence. Developed by Özgür Keş.",
     "author": {
-      "name": "Ozgur"
+      "name": "Özgür Keş"
     },
-    "keywords": ["datasource"],
+    "keywords": [
+      "datasource",
+      "websocket",
+      "streaming",
+      "mobility",
+      "parking",
+      "traffic",
+      "pm2.5",
+      "istanbul",
+      "simulation"
+    ],
     "logos": {
       "small": "img/logo.svg",
       "large": "img/logo.svg"

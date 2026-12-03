@@ -1,0 +1,404 @@
+{
+  "description": "Golden fixtures for the urban-mobility-observation contract. Both the ws-server and the Grafana plugin run their validators against this exact file. Invalid cases list the expected issue code and field.",
+  "referenceNowMs": 1796238000000,
+  "valid": [
+    {
+      "name": "brief example observation",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      }
+    },
+    {
+      "name": "lower range boundaries are inclusive",
+      "input": {
+        "time": 1796234400000,
+        "district": "Kadıköy",
+        "lot_name": "Kadıköy Rıhtım İSPARK",
+        "occupancy_rate": 0,
+        "traffic_density": 0,
+        "pm25": 15,
+        "cruising_minutes": 2
+      }
+    },
+    {
+      "name": "upper range boundaries are inclusive",
+      "input": {
+        "time": 1796234400000,
+        "district": "Levent",
+        "lot_name": "Levent Metro & Plaza Garajı",
+        "occupancy_rate": 100,
+        "traffic_density": 100,
+        "pm25": 120,
+        "cruising_minutes": 25
+      }
+    },
+    {
+      "name": "Şişli with integer metric values",
+      "input": {
+        "time": 1796234400000,
+        "district": "Şişli",
+        "lot_name": "Nişantaşı Valikonağı Otoparkı",
+        "occupancy_rate": 50,
+        "traffic_density": 60,
+        "pm25": 40,
+        "cruising_minutes": 10
+      }
+    },
+    {
+      "name": "decomposed (NFD) Turkish characters are normalized to NFC",
+      "input": {
+        "time": 1796234400000,
+        "district": "Şişli",
+        "lot_name": "Şişli Mecidiyeköy Katlı Otoparkı",
+        "occupancy_rate": 72.1,
+        "traffic_density": 64.3,
+        "pm25": 38.9,
+        "cruising_minutes": 7.5
+      },
+      "expected": {
+        "district": "Şişli",
+        "lot_name": "Şişli Mecidiyeköy Katlı Otoparkı"
+      }
+    },
+    {
+      "name": "lot name with exactly 120 characters",
+      "input": {
+        "time": 1796234400000,
+        "district": "Levent",
+        "lot_name": "Lot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "occupancy_rate": 33.3,
+        "traffic_density": 44.4,
+        "pm25": 22.2,
+        "cruising_minutes": 3.1
+      }
+    },
+    {
+      "name": "timestamp at the future-skew limit",
+      "input": {
+        "time": 1796324400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş İskele Açık Otoparkı",
+        "occupancy_rate": 61.2,
+        "traffic_density": 58.4,
+        "pm25": 33.0,
+        "cruising_minutes": 4.2
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "null input",
+      "input": null,
+      "expectedIssue": { "code": "NOT_AN_OBJECT", "field": null }
+    },
+    {
+      "name": "array input",
+      "input": [1796234400000, "Beşiktaş"],
+      "expectedIssue": { "code": "NOT_AN_OBJECT", "field": null }
+    },
+    {
+      "name": "missing pm25",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "MISSING_FIELD", "field": "pm25" }
+    },
+    {
+      "name": "missing time",
+      "input": {
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "MISSING_FIELD", "field": "time" }
+    },
+    {
+      "name": "unknown extra field",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3,
+        "source": "simulated"
+      },
+      "expectedIssue": { "code": "UNKNOWN_FIELD", "field": "source" }
+    },
+    {
+      "name": "occupancy as formatted string",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": "87.4",
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TYPE", "field": "occupancy_rate" }
+    },
+    {
+      "name": "traffic density is null",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": null,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TYPE", "field": "traffic_density" }
+    },
+    {
+      "name": "time as ISO string",
+      "input": {
+        "time": "2026-12-02T18:00:00Z",
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TYPE", "field": "time" }
+    },
+    {
+      "name": "district as number",
+      "input": {
+        "time": 1796234400000,
+        "district": 1,
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TYPE", "field": "district" }
+    },
+    {
+      "name": "occupancy above 100",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 100.1,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "OUT_OF_RANGE", "field": "occupancy_rate" }
+    },
+    {
+      "name": "negative traffic density",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": -0.5,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "OUT_OF_RANGE", "field": "traffic_density" }
+    },
+    {
+      "name": "pm25 below 15",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 14.9,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "OUT_OF_RANGE", "field": "pm25" }
+    },
+    {
+      "name": "pm25 above 120",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 120.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "OUT_OF_RANGE", "field": "pm25" }
+    },
+    {
+      "name": "cruising minutes below 2",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 1.9
+      },
+      "expectedIssue": { "code": "OUT_OF_RANGE", "field": "cruising_minutes" }
+    },
+    {
+      "name": "cruising minutes above 25",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 25.1
+      },
+      "expectedIssue": { "code": "OUT_OF_RANGE", "field": "cruising_minutes" }
+    },
+    {
+      "name": "negative timestamp",
+      "input": {
+        "time": -1,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TIMESTAMP", "field": "time" }
+    },
+    {
+      "name": "fractional millisecond timestamp",
+      "input": {
+        "time": 1796234400000.5,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TIMESTAMP", "field": "time" }
+    },
+    {
+      "name": "timestamp in seconds instead of milliseconds",
+      "input": {
+        "time": 1796234400,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TIMESTAMP", "field": "time" }
+    },
+    {
+      "name": "timestamp beyond the future-skew limit",
+      "input": {
+        "time": 1796324400001,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_TIMESTAMP", "field": "time" }
+    },
+    {
+      "name": "district outside the agreed list",
+      "input": {
+        "time": 1796234400000,
+        "district": "Üsküdar",
+        "lot_name": "Üsküdar Meydan Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "UNKNOWN_DISTRICT", "field": "district" }
+    },
+    {
+      "name": "district without Turkish characters",
+      "input": {
+        "time": 1796234400000,
+        "district": "Besiktas",
+        "lot_name": "Beşiktaş Çarşı Katlı Otoparkı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "UNKNOWN_DISTRICT", "field": "district" }
+    },
+    {
+      "name": "empty lot name",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "   ",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_LOT_NAME", "field": "lot_name" }
+    },
+    {
+      "name": "lot name containing the reserved key separator",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş|Çarşı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_LOT_NAME", "field": "lot_name" }
+    },
+    {
+      "name": "lot name with 121 characters",
+      "input": {
+        "time": 1796234400000,
+        "district": "Levent",
+        "lot_name": "Lot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "occupancy_rate": 33.3,
+        "traffic_density": 44.4,
+        "pm25": 22.2,
+        "cruising_minutes": 3.1
+      },
+      "expectedIssue": { "code": "INVALID_LOT_NAME", "field": "lot_name" }
+    },
+    {
+      "name": "lot name containing a control character",
+      "input": {
+        "time": 1796234400000,
+        "district": "Beşiktaş",
+        "lot_name": "Beşiktaş\nÇarşı",
+        "occupancy_rate": 87.4,
+        "traffic_density": 76.2,
+        "pm25": 48.5,
+        "cruising_minutes": 14.3
+      },
+      "expectedIssue": { "code": "INVALID_LOT_NAME", "field": "lot_name" }
+    }
+  ]
+}

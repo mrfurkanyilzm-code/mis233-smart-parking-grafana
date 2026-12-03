@@ -1,0 +1,91 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_URBAN_MOBILITY",
+      "label": "Urban Mobility (WebSocket)",
+      "description": "Data source of type ozgur-mobility-datasource",
+      "type": "datasource",
+      "pluginId": "ozgur-mobility-datasource",
+      "pluginName": "Urban Mobility (WebSocket)"
+    }
+  ],
+  "__requires": [
+    { "type": "grafana", "id": "grafana", "name": "Grafana", "version": "13.2.0" },
+    {
+      "type": "datasource",
+      "id": "ozgur-mobility-datasource",
+      "name": "Urban Mobility (WebSocket)",
+      "version": "1.0.0"
+    },
+    { "type": "panel", "id": "mis233-smartparkingai-panel", "name": "Smart Parking AI Panel", "version": "1.0.0" },
+    { "type": "panel", "id": "table", "name": "Table", "version": "" },
+    { "type": "panel", "id": "timeseries", "name": "Time series", "version": "" }
+  ],
+  "title": "Smart Parking & Urban Mobility (simulated data)",
+  "description": "Example dashboard: Urban Mobility WebSocket data source (Özgür Keş) feeding the Smart Parking AI panel (Muhammet Furkan Yılmaz) and native Grafana panels. All data is simulated.",
+  "tags": ["mis233", "smart-parking", "simulated"],
+  "editable": true,
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "",
+  "schemaVersion": 41,
+  "panels": [
+    {
+      "id": 1,
+      "type": "mis233-smartparkingai-panel",
+      "title": "Smart Parking AI forecast",
+      "description": "AI panel query: Metric = All metrics (all seven contract fields), Mode = Live.",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 14 },
+      "datasource": { "type": "ozgur-mobility-datasource", "uid": "${DS_URBAN_MOBILITY}" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "ozgur-mobility-datasource", "uid": "${DS_URBAN_MOBILITY}" },
+          "district": "all",
+          "metric": "all",
+          "mode": "live",
+          "intervalMs": 5000,
+          "maxRows": 2000
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Latest observations (contract fields)",
+      "gridPos": { "x": 0, "y": 14, "w": 12, "h": 10 },
+      "datasource": { "type": "ozgur-mobility-datasource", "uid": "${DS_URBAN_MOBILITY}" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "ozgur-mobility-datasource", "uid": "${DS_URBAN_MOBILITY}" },
+          "district": "all",
+          "metric": "all",
+          "mode": "live",
+          "intervalMs": 5000,
+          "maxRows": 2000
+        }
+      ],
+      "transformations": [{ "id": "sortBy", "options": { "sort": [{ "field": "time", "desc": true }] } }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Parking occupancy per facility",
+      "description": "Single-metric query split into one series per facility with Grafana's Partition by values transformation.",
+      "gridPos": { "x": 12, "y": 14, "w": 12, "h": 10 },
+      "datasource": { "type": "ozgur-mobility-datasource", "uid": "${DS_URBAN_MOBILITY}" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "ozgur-mobility-datasource", "uid": "${DS_URBAN_MOBILITY}" },
+          "district": "all",
+          "metric": "occupancy_rate",
+          "mode": "live",
+          "intervalMs": 5000,
+          "maxRows": 2000
+        }
+      ],
+      "transformations": [{ "id": "partitionByValues", "options": { "fields": ["lot_name"], "keepFields": false } }]
+    }
+  ]
+}
