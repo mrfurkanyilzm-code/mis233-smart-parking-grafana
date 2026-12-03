@@ -75,7 +75,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · protocol:
 
 - macOS (tested on Apple Silicon, macOS 27), Node.js 24 (≥ 24.5) and npm
 - Docker Desktop / Docker Engine with Docker Compose (Grafana runs in a container)
-- Grafana ≥ 13.2 (tested with the `grafana/grafana:latest` image, 13.3.2 at the time of testing)
+- Grafana ≥ 13.2 (the shared `docker-compose.yml` pins `grafana/grafana:13.3.2`, the tested version)
 
 ## Installation and start-up
 
@@ -87,11 +87,15 @@ be pasted into the macOS Terminal.
 ```bash
 cd plugins/ozgur-mobility-datasource
 npm ci            # installs the exact locked dependencies (install scripts are disabled by .npmrc)
-npm run build     # production build into dist/ (dist/ is not committed)
+npm run build     # production build into dist/
 cd ../..
 ```
 
 `npm run dev` rebuilds on every file change during development.
+
+The production build in `dist/` is committed (team decision), so Grafana can load the plugin from a
+fresh clone without building. After changing the source, run `npm run build` again and commit the
+changed `dist/` files together with the source.
 
 ### 2. Start the WebSocket server
 
@@ -105,37 +109,37 @@ npm start         # listens on ws://127.0.0.1:8080/v1/stream; stop with Ctrl + C
 Check it from a second Terminal window: `curl -s http://127.0.0.1:8080/healthz`. Server options
 (port, seed, history length, origins, limits) are listed in the [ws-server README](../../ws-server/README.md).
 
-### 3. Start Grafana bound to your computer only
-
-The shared `docker-compose.yml` publishes port 3000 on all network interfaces and enables anonymous
-**Admin** access for development. Use a personal override file so Grafana is reachable only from your
-own computer. Create `~/Projects/mis233-local.yml` once:
-
-```yaml
-services:
-  grafana:
-    ports: !override
-      - '127.0.0.1:3000:3000'
-```
-
-Then start Grafana with both files:
+### 3. Start Grafana
 
 ```bash
-docker compose -f docker-compose.yml -f ~/Projects/mis233-local.yml up -d
+docker compose up -d
 ```
 
-Open <http://127.0.0.1:3000>. The plugin appears under **Connections → Data sources → Add data source →
-Urban Mobility (WebSocket)**. After rebuilding the plugin, reload the browser page. After changing
-`src/plugin.json`, restart Grafana with `docker restart mis233-grafana` (keeps the 127.0.0.1 binding).
+The shared `docker-compose.yml` binds Grafana to `127.0.0.1:3000` only, so it is reachable from your
+own computer and not from the local network. It runs `grafana/grafana:13.3.2` with anonymous **Admin**
+access and the default `admin`/`admin` login for local development, and mounts `./plugins` and
+`./provisioning`. Check the binding with `docker port mis233-grafana`; the expected output is
+`3000/tcp -> 127.0.0.1:3000`.
 
-### 4. Add the data source
+Open <http://127.0.0.1:3000>. After rebuilding the plugin, reload the browser page. After changing
+`src/plugin.json`, restart Grafana with `docker restart mis233-grafana`.
 
-1. **Connections → Data sources → Add new data source → Urban Mobility (WebSocket)**.
-2. Leave the endpoint empty to use `ws://127.0.0.1:8080/v1/stream`.
-3. Click **Save & test**. A real connection is opened; the result shows the server version, protocol,
+### 4. The data source
+
+The shared `provisioning/datasources/urban-mobility.yml` creates the data source **OZGUR Urban
+Mobility** (uid `ozgur-urban-mobility`, default data source) when Grafana starts. It uses the default
+endpoint `ws://127.0.0.1:8080/v1/stream`. The provisioned dashboard _Istanbul Smart Parking AI &
+Sustainability Command Center_ queries it with _Metric = All metrics_.
+
+1. **Connections → Data sources → OZGUR Urban Mobility**. Provisioned data sources are read-only in
+   the UI.
+2. Click **Test**. A real connection is opened; the result shows the server version, protocol,
    contract version, the number of facilities and districts, the data provenance and the round-trip time.
 
-A provisioning example without secrets is in [`provisioning/datasources/datasources.yml`](provisioning/datasources/datasources.yml).
+To add another instance by hand: **Connections → Data sources → Add new data source → Urban Mobility
+(WebSocket)**, leave the endpoint empty and click **Save & test**. The example in
+[`provisioning/datasources/datasources.yml`](provisioning/datasources/datasources.yml) shows every
+setting; the shared provisioning file is the one Grafana reads.
 
 ## Configuration
 
@@ -253,18 +257,19 @@ Screenshots and the demonstration video: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md
 
 ## Documentation index
 
-| Document                                                                                                                                               | Content                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                                           | Design, modules, streaming lifecycle, error handling, resource management |
-| [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)                                                                                                         | Fields, DataFrame shape, metadata, contract files and change procedure    |
-| [docs/TEAMMATE_INTEGRATION.md](docs/TEAMMATE_INTEGRATION.md)                                                                                           | How the Smart Parking AI panel consumes the frames; coordination notes    |
-| [docs/TESTING.md](docs/TESTING.md)                                                                                                                     | Test suites, commands, results, soak, performance, accessibility          |
-| [docs/SECURITY.md](docs/SECURITY.md)                                                                                                                   | Threat model, controls, dependency audit                                  |
-| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)                                                                                                     | Symptoms, causes and fixes                                                |
-| [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)                                                                                                               | Screenshot and demo-video instructions                                    |
-| [docs/DOCKER_EVALUATION.md](docs/DOCKER_EVALUATION.md)                                                                                                 | Whether and how to containerise the WebSocket server                      |
-| [docs/examples/smart-parking-dashboard.json](docs/examples/smart-parking-dashboard.json)                                                               | Importable example dashboard                                              |
-| [ws-server/README.md](../../ws-server/README.md), [PROTOCOL.md](../../ws-server/docs/PROTOCOL.md), [SIMULATION.md](../../ws-server/docs/SIMULATION.md) | Server, protocol and simulation model                                     |
+| Document                                                                                                                                               | Content                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                                           | Design, modules, streaming lifecycle, error handling, resource management                               |
+| [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)                                                                                                         | Fields, DataFrame shape, metadata, contract files and change procedure                                  |
+| [docs/TEAMMATE_INTEGRATION.md](docs/TEAMMATE_INTEGRATION.md)                                                                                           | How the Smart Parking AI panel consumes the frames; coordination notes                                  |
+| [docs/INTEGRATION_HANDOFF.md](docs/INTEGRATION_HANDOFF.md)                                                                                             | Combined-system test with both Smart Parking panels: prioritised findings (P0/P1/P2) and remaining work |
+| [docs/TESTING.md](docs/TESTING.md)                                                                                                                     | Test suites, commands, results, soak, performance, accessibility                                        |
+| [docs/SECURITY.md](docs/SECURITY.md)                                                                                                                   | Threat model, controls, dependency audit                                                                |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)                                                                                                     | Symptoms, causes and fixes                                                                              |
+| [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)                                                                                                               | Screenshot and demo-video instructions                                                                  |
+| [docs/DOCKER_EVALUATION.md](docs/DOCKER_EVALUATION.md)                                                                                                 | Whether and how to containerise the WebSocket server                                                    |
+| [docs/examples/smart-parking-dashboard.json](docs/examples/smart-parking-dashboard.json)                                                               | Importable example dashboard                                                                            |
+| [ws-server/README.md](../../ws-server/README.md), [PROTOCOL.md](../../ws-server/docs/PROTOCOL.md), [SIMULATION.md](../../ws-server/docs/SIMULATION.md) | Server, protocol and simulation model                                                                   |
 
 ## License
 

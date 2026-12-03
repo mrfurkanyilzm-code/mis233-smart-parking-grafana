@@ -1,0 +1,242 @@
+
+> mobility-ws-server@0.1.0 test:coverage
+> node --test --experimental-test-coverage "test/**/*.test.ts"
+
+▶ loadConfig
+  ✔ uses safe local defaults when no variables are set (0.826375ms)
+  ✔ reads valid overrides from the environment (0.279875ms)
+  ✔ reports every invalid value at once (0.120375ms)
+  ✔ rejects host names other than localhost and warns about non-loopback binding (0.173833ms)
+  ✔ accepts port 0 (ephemeral) and fractional values are rejected (0.035292ms)
+  ✔ recognises loopback addresses (0.023625ms)
+  ✔ keeps the default configuration immutable (0.019ms)
+✔ loadConfig (2.448125ms)
+▶ version
+  ✔ matches package.json (0.1545ms)
+✔ version (0.183291ms)
+▶ cross-package contract consistency (ws-server ⇄ Grafana plugin)
+  ✔ mobility-contract.json is byte-identical in both packages (1.24ms)
+  ✔ mobility-contract.json has identical parsed content in both packages (6.461208ms)
+  ✔ contract-fixtures.json is byte-identical in both packages (0.489417ms)
+  ✔ contract-fixtures.json has identical parsed content in both packages (0.264916ms)
+✔ cross-package contract consistency (ws-server ⇄ Grafana plugin) (9.413958ms)
+▶ contract definition
+  ✔ declares exactly the seven agreed fields in canonical order (0.541ms)
+  ✔ declares the agreed districts, matching the TypeScript District type (0.069917ms)
+  ✔ declares the agreed metric ranges (0.053584ms)
+  ✔ defines two valid lots per district (0.2595ms)
+  ✔ uses streaming intervals that are multiples of the tick and divide the history resolution (0.031375ms)
+✔ contract definition (1.440375ms)
+▶ validateObservation — shared golden fixtures
+  ✔ accepts: brief example observation (0.112ms)
+  ✔ accepts: lower range boundaries are inclusive (0.028208ms)
+  ✔ accepts: upper range boundaries are inclusive (0.023667ms)
+  ✔ accepts: Şişli with integer metric values (0.023125ms)
+  ✔ accepts: decomposed (NFD) Turkish characters are normalized to NFC (0.025375ms)
+  ✔ accepts: lot name with exactly 120 characters (0.0355ms)
+  ✔ accepts: timestamp at the future-skew limit (0.019458ms)
+  ✔ rejects: null input (0.045916ms)
+  ✔ rejects: array input (0.01425ms)
+  ✔ rejects: missing pm25 (0.019083ms)
+  ✔ rejects: missing time (0.01575ms)
+  ✔ rejects: unknown extra field (0.015667ms)
+  ✔ rejects: occupancy as formatted string (0.013917ms)
+  ✔ rejects: traffic density is null (0.013167ms)
+  ✔ rejects: time as ISO string (0.012417ms)
+  ✔ rejects: district as number (0.013583ms)
+  ✔ rejects: occupancy above 100 (0.01475ms)
+  ✔ rejects: negative traffic density (0.01275ms)
+  ✔ rejects: pm25 below 15 (0.048833ms)
+  ✔ rejects: pm25 above 120 (0.028209ms)
+  ✔ rejects: cruising minutes below 2 (0.021375ms)
+  ✔ rejects: cruising minutes above 25 (0.017125ms)
+  ✔ rejects: negative timestamp (0.016ms)
+  ✔ rejects: fractional millisecond timestamp (0.015166ms)
+  ✔ rejects: timestamp in seconds instead of milliseconds (0.019708ms)
+  ✔ rejects: timestamp beyond the future-skew limit (0.0175ms)
+  ✔ rejects: district outside the agreed list (0.021875ms)
+  ✔ rejects: district without Turkish characters (0.016625ms)
+  ✔ rejects: empty lot name (0.016875ms)
+  ✔ rejects: lot name containing the reserved key separator (0.016334ms)
+  ✔ rejects: lot name with 121 characters (0.023708ms)
+  ✔ rejects: lot name containing a control character (0.029584ms)
+✔ validateObservation — shared golden fixtures (1.195334ms)
+▶ validateObservation — values that cannot be expressed in JSON fixtures
+  ✔ rejects NaN metrics and timestamps (0.102875ms)
+  ✔ rejects Infinity metrics and timestamps (0.0295ms)
+  ✔ rejects -Infinity metrics and timestamps (0.02625ms)
+  ✔ rejects undefined values as missing fields (0.030916ms)
+  ✔ rejects primitives and reports every problem of a broken object (0.044167ms)
+  ✔ does not mutate its input (0.050041ms)
+  ✔ defaults the future-skew reference to the current clock (0.028333ms)
+✔ validateObservation — values that cannot be expressed in JSON fixtures (0.386292ms)
+▶ HistoryStore
+  ✔ keeps every facility that shares a timestamp and ignores repeated composite keys (0.711583ms)
+  ✔ rejects observations older than the newest stored timestamp (0.052958ms)
+  ✔ is bounded: evicts the oldest observations and forgets their keys (0.060875ms)
+  ✔ queries an inclusive time range in ascending order (0.108458ms)
+  ✔ filters by district and returns an empty result when nothing matches (0.049167ms)
+  ✔ keeps the most recent rows when maxRows is exceeded (0.051666ms)
+  ✔ validates its capacity (0.089334ms)
+✔ HistoryStore (1.628333ms)
+▶ attachHistoryRecorder
+  ✔ back-fills one sample per lot per minute and continues seamlessly into live ticks (19.460333ms)
+  ✔ records only minute-boundary ticks and can be detached (2.006708ms)
+✔ attachHistoryRecorder (21.549625ms)
+▶ observation identity (time, district, lot_name)
+  ✔ builds a composite key, not a timestamp-only key (0.360334ms)
+  ✔ keeps all eight facilities that share one timestamp (0.062625ms)
+  ✔ drops repeated (time, district, lot_name) triples, keeping the first occurrence in order (0.302125ms)
+  ✔ returns an empty list for empty input (0.029583ms)
+✔ observation identity (time, district, lot_name) (1.266833ms)
+▶ seeded PRNG
+  ✔ reproduces the same sequence for the same seed (1.46325ms)
+  ✔ produces different sequences for different seeds (0.06625ms)
+  ✔ produces uniform values in [0, 1) with a plausible mean (14.555292ms)
+  ✔ produces approximately standard normal values (11.511ms)
+  ✔ derives distinct, deterministic sub-stream seeds (0.136542ms)
+✔ seeded PRNG (34.931458ms)
+▶ parseClientMessage
+  ✔ accepts a live subscription with optional history (1.882459ms)
+  ✔ accepts a snapshot subscription without an interval (0.073625ms)
+  ✔ normalises district names to NFC and accepts a list (0.061792ms)
+  ✔ accepts ping and unsubscribe (0.051209ms)
+  ✔ rejects malformed JSON and non-objects (0.058417ms)
+  ✔ rejects other protocol versions (0.02425ms)
+  ✔ rejects unknown types and unknown fields (0.036375ms)
+  ✔ validates subscription ids (0.03375ms)
+  ✔ validates the interval and requires it for live mode (0.056125ms)
+  ✔ validates districts (0.031709ms)
+  ✔ validates history ranges and row limits (0.043583ms)
+  ✔ echoes the subscription id in subscription errors (0.021042ms)
+  ✔ validates ping nonces (0.021ms)
+✔ parseClientMessage (3.174875ms)
+▶ cleanup under connection churn
+  ✔ returns to the idle baseline after 120 connect / subscribe / disconnect cycles (213.869917ms)
+✔ cleanup under connection churn (230.776084ms)
+▶ cleanup under subscription churn on one connection
+  ✔ keeps no subscription after 200 subscribe / unsubscribe cycles (1529.392583ms)
+✔ cleanup under subscription churn on one connection (1558.831666ms)
+▶ backpressure (slow consumer)
+  ✔ skips live updates for a client that stops reading, without affecting other clients (3113.134875ms)
+✔ backpressure (slow consumer) (3397.734208ms)
+▶ HTTP endpoints
+  ✔ GET /healthz reports status, provenance and bounded history (14.459417ms)
+  ✔ back-fills the full history at the maximum window of 1440 minutes (regression) (269.012792ms)
+  ✔ answers HEAD, rejects other methods and unknown paths (4.028083ms)
+  ✔ binds to the loopback interface by default (0.110125ms)
+✔ HTTP endpoints (308.270917ms)
+▶ connection handling
+  ✔ sends hello with protocol, provenance, lots and limits as the first message (4.648542ms)
+  ✔ accepts both local Grafana origins and clients without an Origin header (2.975333ms)
+  ✔ rejects foreign origins (403) and unknown paths (404) before the handshake (1.494916ms)
+  ✔ rejects connections beyond maxClients (503) and accepts again after a client leaves (24.51775ms)
+✔ connection handling (60.670042ms)
+▶ origin policy without missing-origin allowance
+  ✔ rejects clients that send no Origin header when ALLOW_MISSING_ORIGIN=false (6.74225ms)
+✔ origin policy without missing-origin allowance (6.788583ms)
+▶ live streaming
+  ✔ streams multiple live observations for one district with tick timestamps (2783.545833ms)
+  ✔ streams all eight facilities in all four districts for "all" (3.984375ms)
+  ✔ gives clients with different intervals identical values at shared ticks (one shared world) (4106.557125ms)
+  ✔ back-fills minute-resolution history for live subscriptions within the requested range (3.630834ms)
+  ✔ keeps the most recent rows when maxRows truncates history (2.5345ms)
+  ✔ answers snapshot subscriptions with history only (no live updates) (1504.511959ms)
+  ✔ returns an empty snapshot with the available range when the request predates history (4.557709ms)
+  ✔ stops streaming after unsubscribe and cleans up when a client disconnects (1504.983208ms)
+✔ live streaming (9920.965583ms)
+▶ message validation and error handling
+  ✔ reports malformed and invalid messages without closing the connection (184.813792ms)
+  ✔ rejects duplicate ids and subscriptions beyond the per-client limit (56.431084ms)
+  ✔ closes the connection with 1009 when a message exceeds the payload limit (24.49675ms)
+✔ message validation and error handling (282.068583ms)
+▶ rate limiting
+  ✔ drops messages above the rate limit and reports RATE_LIMITED at most once per second (219.673083ms)
+✔ rate limiting (220.015041ms)
+▶ heartbeat
+  ✔ terminates clients that stop answering pings and keeps responsive ones (721.63175ms)
+✔ heartbeat (722.0415ms)
+▶ graceful shutdown
+  ✔ closes clients with 1001 and releases timers, listeners and the port (47.114292ms)
+  ✔ fails clearly when the port is already in use (26.395ms)
+✔ graceful shutdown (73.719416ms)
+▶ time handling
+  ✔ converts epoch time to Istanbul local time (fixed UTC+3) (0.269ms)
+  ✔ aligns the world to whole-second ticks (0.092209ms)
+  ✔ accepts only the documented subscription intervals (0.318166ms)
+✔ time handling (1.111083ms)
+▶ simulation coverage
+  ✔ has a profile for exactly the lots in the shared contract (0.046833ms)
+  ✔ emits all seven fields for every lot in all four districts at every tick (0.062417ms)
+  ✔ rejects lots without a configured profile (0.144834ms)
+✔ simulation coverage (0.303708ms)
+▶ seven simulated days
+  ✔ simulates every one-second tick (0.030083ms)
+  ✔ keeps every value within the contract ranges (0.018083ms)
+  ✔ produces observations that pass the shared validator (40.648166ms)
+  ✔ changes smoothly between consecutive ticks (temporal continuity) (0.067625ms)
+  ✔ shows weekday morning and evening peaks above the night-time level in every district (17.553625ms)
+  ✔ models Levent as a business district that is quieter at weekends (2.676458ms)
+  ✔ relates cruising time to occupancy (higher occupancy → longer search) (2.242792ms)
+✔ seven simulated days (63.350292ms)
+▶ reproducibility
+  ✔ reproduces identical observations for the same seed and start time (42.092667ms)
+  ✔ produces different observations for a different seed (40.392083ms)
+  ✔ does not depend on how the world is advanced (back-fill and live are one process) (27.035167ms)
+✔ reproducibility (109.600042ms)
+▶ one shared world for all subscription intervals
+  ✔ gives subscribers with different intervals identical values at shared ticks (0.342333ms)
+  ✔ stops notifying a listener after it unsubscribes (0.059125ms)
+✔ one shared world for all subscription intervals (0.445625ms)
+▶ advancing edge cases
+  ✔ ignores targets in the past (0.058583ms)
+  ✔ re-anchors instead of replaying gaps longer than the catch-up limit (0.081125ms)
+  ✔ validates its options (0.0515ms)
+✔ advancing edge cases (0.22325ms)
+▶ TokenBucket
+  ✔ allows a burst up to capacity, then limits (0.587667ms)
+  ✔ never refills above capacity (0.049208ms)
+  ✔ rejects invalid parameters (0.087125ms)
+✔ TokenBucket (1.205416ms)
+▶ structured logger
+  ✔ writes one JSON object per line and filters by level (1.900416ms)
+  ✔ survives unserialisable fields (0.111708ms)
+✔ structured logger (2.079541ms)
+ℹ tests 140
+ℹ suites 30
+ℹ pass 140
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11738.189042
+ℹ start of coverage report
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file             | line % | branch % | funcs % | uncovered lines
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ src              |        |          |         | 
+ℹ  config.ts       |  98.69 |    95.56 |  100.00 | 147 205-206
+ℹ  contract        |        |          |         | 
+ℹ   key.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ   observation.ts |  98.18 |    88.89 |  100.00 | 107-108
+ℹ   validate.ts    |  99.42 |    98.11 |  100.00 | 98
+ℹ  logger.ts       |  97.10 |    90.00 |   83.33 | 32-33
+ℹ  protocol        |        |          |         | 
+ℹ   messages.ts    | 100.00 |   100.00 |  100.00 | 
+ℹ   parse.ts       |  96.74 |    96.55 |  100.00 | 85-86 134-135 147-148
+ℹ  server          |        |          |         | 
+ℹ   app.ts         |  95.90 |    80.89 |   91.84 | 122-123 144-147 164-165 201-202 231-232 379-380 507-509 648-649 671-672 684-685 695-696 701-702 704-705
+ℹ   rateLimit.ts   | 100.00 |   100.00 |  100.00 | 
+ℹ   worldClock.ts  |  95.31 |    88.89 |  100.00 | 56-58
+ℹ  simulation      |        |          |         | 
+ℹ   config.ts      | 100.00 |   100.00 |  100.00 | 
+ℹ   engine.ts      | 100.00 |   100.00 |  100.00 | 
+ℹ   history.ts     | 100.00 |   100.00 |  100.00 | 
+ℹ   prng.ts        | 100.00 |   100.00 |  100.00 | 
+ℹ   profiles.ts    | 100.00 |   100.00 |  100.00 | 
+ℹ   schedule.ts    | 100.00 |   100.00 |  100.00 | 
+ℹ  version.ts      | 100.00 |   100.00 |  100.00 | 
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files        |  98.13 |    91.98 |   96.03 | 
+ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report

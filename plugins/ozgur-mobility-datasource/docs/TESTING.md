@@ -173,25 +173,26 @@ own text, and 4.54:1 for Grafana's own validation label. The check is now automa
 The twelve demonstration criteria of the project brief, with the automated tests that check them.
 How to show each one live: [DEMO_GUIDE.md](DEMO_GUIDE.md).
 
-| #   | Criterion                                     | Checked by                                                                                                                             |
-| --- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The plugin is loaded                          | `configEditor.spec.ts` (plugin settings API), every end-to-end test                                                                    |
-| 2   | The author's full name is visible             | `configEditor.spec.ts`, `queryEditor.spec.ts`, `editors.test.tsx`                                                                      |
-| 3   | Save & test checks the real server            | `configEditor.spec.ts` (success with hello, ping and pong on the wire; failure with the server unreachable)                            |
-| 4   | A WebSocket connection is established         | `configEditor.spec.ts`, `liveStream.spec.ts` (frames recorded from the browser's WebSocket)                                            |
-| 5   | Live observations reach Grafana               | `liveStream.spec.ts` ("new observations appear …")                                                                                     |
-| 6   | District filtering works                      | `liveStream.spec.ts`, `pure.test.ts`                                                                                                   |
-| 7   | The default query returns all seven fields    | `liveStream.spec.ts`, `queryEditor.spec.ts`, `frames.test.ts`                                                                          |
-| 8   | Numeric data can be visualised                | `liveStream.spec.ts` (Time series partitioned per facility)                                                                            |
-| 9   | Connection failures are handled transparently | `liveStream.spec.ts`, `configEditor.spec.ts`, `datasource.test.ts`                                                                     |
-| 10  | Reconnection or recovery works                | `liveStream.spec.ts`, `resilience.test.ts`, [soak test](evidence/phase-f-soak/run.txt)                                                 |
-| 11  | Resources are cleaned up after unsubscribing  | `liveStream.spec.ts` (server counters back to 0), `MobilityConnection.test.ts`, ws-server `server.test.ts`                             |
-| 12  | The AI panel's data contract remains intact   | contract consistency checks in both packages, `frames.test.ts`, [parser check](evidence/phase-g-e2e/ai-panel-parser-compatibility.txt) |
+| #   | Criterion                                     | Checked by                                                                                                                                                                                                                     |
+| --- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | The plugin is loaded                          | `configEditor.spec.ts` (plugin settings API), every end-to-end test                                                                                                                                                            |
+| 2   | The author's full name is visible             | `configEditor.spec.ts`, `queryEditor.spec.ts`, `editors.test.tsx`                                                                                                                                                              |
+| 3   | Save & test checks the real server            | `configEditor.spec.ts` (success with hello, ping and pong on the wire; failure with the server unreachable)                                                                                                                    |
+| 4   | A WebSocket connection is established         | `configEditor.spec.ts`, `liveStream.spec.ts` (frames recorded from the browser's WebSocket)                                                                                                                                    |
+| 5   | Live observations reach Grafana               | `liveStream.spec.ts` ("new observations appear …")                                                                                                                                                                             |
+| 6   | District filtering works                      | `liveStream.spec.ts`, `pure.test.ts`                                                                                                                                                                                           |
+| 7   | The default query returns all seven fields    | `liveStream.spec.ts`, `queryEditor.spec.ts`, `frames.test.ts`                                                                                                                                                                  |
+| 8   | Numeric data can be visualised                | `liveStream.spec.ts` (Time series partitioned per facility)                                                                                                                                                                    |
+| 9   | Connection failures are handled transparently | `liveStream.spec.ts`, `configEditor.spec.ts`, `datasource.test.ts`                                                                                                                                                             |
+| 10  | Reconnection or recovery works                | `liveStream.spec.ts`, `resilience.test.ts`, [soak test](evidence/phase-f-soak/run.txt)                                                                                                                                         |
+| 11  | Resources are cleaned up after unsubscribing  | `liveStream.spec.ts` (server counters back to 0), `MobilityConnection.test.ts`, ws-server `server.test.ts`                                                                                                                     |
+| 12  | The AI panel's data contract remains intact   | contract consistency checks in both packages, `frames.test.ts`, [parser check](evidence/phase-g-e2e/ai-panel-parser-compatibility.txt), [combined-system check in Grafana](evidence/integration/after-0b77363/OBSERVATIONS.md) |
 
 ## 7. Known gaps
 
-- The AI panel was not tested inside Grafana because it is not built in the running instance (see
-  [TEAMMATE_INTEGRATION.md](TEAMMATE_INTEGRATION.md)).
+- The AI panel and the KPI panel are tested inside Grafana by a scripted combined-system check
+  ([evidence/integration/](evidence/integration/after-0b77363/OBSERVATIONS.md)), not by the
+  Playwright suite, because their code belongs to the teammate's plugins.
 - Only Chromium on macOS was tested.
 - `@grafana/plugin-e2e` 4.1.1 cannot switch visualizations in Grafana 13.3 (`setVisualization` stays on
   the suggestions tab). The tests therefore create dashboards with a preset panel type through the

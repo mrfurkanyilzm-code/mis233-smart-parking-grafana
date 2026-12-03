@@ -1,0 +1,129 @@
+{
+  "panels": [
+    {
+      "datasource": {
+        "type": "ozgur-mobility-datasource",
+        "uid": "ozgur-urban-mobility"
+      },
+      "gridPos": {
+        "h": 19,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "aiModelMode": "ensemble",
+        "criticalThreshold": 90,
+        "developerName": "Muhammet Furkan Yılmaz",
+        "forecastHorizon": 30,
+        "showBenchmarkTable": true,
+        "visualTheme": "emerald",
+        "warningThreshold": 75
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "ozgur-mobility-datasource",
+            "uid": "ozgur-urban-mobility"
+          },
+          "district": "all",
+          "intervalMs": 5000,
+          "maxRows": 2000,
+          "metric": "all",
+          "mode": "live",
+          "refId": "A"
+        }
+      ],
+      "title": "AI panel ← OZGUR Urban Mobility",
+      "type": "mis233-smartparkingai-panel"
+    },
+    {
+      "datasource": {
+        "type": "ozgur-mobility-datasource",
+        "uid": "ozgur-urban-mobility"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "id": 2,
+      "options": {
+        "criticalThreshold": 90,
+        "developerName": "Muhammet Furkan Yılmaz",
+        "fleetVehiclesPerHour": 120,
+        "showAlertBanner": true,
+        "visualTheme": "ocean",
+        "warningThreshold": 75
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "ozgur-mobility-datasource",
+            "uid": "ozgur-urban-mobility"
+          },
+          "district": "all",
+          "intervalMs": 5000,
+          "maxRows": 2000,
+          "metric": "all",
+          "mode": "live",
+          "refId": "A"
+        }
+      ],
+      "title": "KPI panel ← OZGUR Urban Mobility",
+      "type": "mis233-smartparking-kpi-panel"
+    },
+    {
+      "datasource": {
+        "type": "ozgur-mobility-datasource",
+        "uid": "ozgur-urban-mobility"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 3,
+      "targets": [
+        {
+          "datasource": {
+            "type": "ozgur-mobility-datasource",
+            "uid": "ozgur-urban-mobility"
+          },
+          "district": "all",
+          "intervalMs": 5000,
+          "maxRows": 2000,
+          "metric": "all",
+          "mode": "live",
+          "refId": "A"
+        }
+      ],
+      "title": "Reference table",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "desc": true,
+                "field": "time"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "table"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "title": "[TEMP] Post-fix integration check",
+  "uid": "verify-temp"
+}

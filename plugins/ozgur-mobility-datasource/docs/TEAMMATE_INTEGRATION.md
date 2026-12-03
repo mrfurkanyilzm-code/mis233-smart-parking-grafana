@@ -4,21 +4,25 @@
 
 This guide explains how the AI panel receives data from the `ozgur-mobility-datasource` plugin, what
 was verified, and which points need coordination. Everything about the AI panel itself stays your
-decision: this document only describes observations and suggestions. Your folder
-(`plugins/mis233-smartparkingai-panel/`) was read, never changed.
+decision: this document only describes observations and suggestions. Your folders
+(`plugins/mis233-smartparkingai-panel/`, `plugins/mis233-smartparking-kpi-panel/`) were read, never
+changed.
+
+**Combined-system tests (2026-12-03):** the panels were tested together with this data source in a
+real Grafana twice: first at `main` 2c51187, which produced the prioritised findings in
+[INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md), and again after your fixes in 0b77363. The P0
+findings and P1-1 … P1-4 and P1-6 are resolved; P1-5 is partly resolved (see the handoff's status
+section). Evidence: [before](evidence/integration/OBSERVATIONS.md) ·
+[after](evidence/integration/after-0b77363/OBSERVATIONS.md).
 
 ## 1. Quick start
 
-1. Start the WebSocket server and Grafana, and add the data source (see the [README](../README.md#installation-and-start-up)).
-2. Build the AI panel once (it has no `dist/` folder in the repository, so Grafana cannot load it yet):
-
-   ```bash
-   cd plugins/mis233-smartparkingai-panel
-   npm ci
-   npm run build
-   ```
-
-3. Add the AI panel to a dashboard and configure its query:
+1. Start the WebSocket server and Grafana (see the [README](../README.md#installation-and-start-up)).
+   The data source _OZGUR Urban Mobility_ (uid `ozgur-urban-mobility`) and the team dashboard are
+   provisioned; the dashboard's AI and KPI panels already query this data source.
+2. The builds of all three plugins are committed, so Grafana loads them from a fresh clone. After a
+   source change, rebuild the plugin and commit `dist/` together with the source.
+3. To use the AI panel on another dashboard, configure its query:
 
    | Query field | Value                                            |
    | ----------- | ------------------------------------------------ |
@@ -66,9 +70,21 @@ touched. Results ([log](evidence/phase-g-e2e/ai-panel-parser-compatibility.txt))
 - All 8 facilities were analysed, in 4 districts.
 - Every value kept its meaning: occupancy, traffic, PM2.5 and cruising time came from their own fields.
 
-The panel could not be checked inside the running Grafana because it is not built there
-(Grafana reports "Error loading: mis233-smartparkingai-panel";
-[screenshot](evidence/phase-g-e2e/ai-panel-not-built-error-loading.png)).
+At that time the panel could not be checked inside Grafana because it was not built
+([screenshot](evidence/phase-g-e2e/ai-panel-not-built-error-loading.png)).
+
+**Verified in Grafana (2026-12-03, after merging `main`).** With _Metric = All metrics_, the built
+AI panel received this data source's frames in Grafana 13.3.2:
+
+- 8 facilities, "Connected to Live Data Source"; the displayed values are identical to a Table of
+  the same query (for example 88.5 % / 92 % / 58.1 µg/m³ / 18.2 min for Nişantaşı Valikonağı);
+- values change with the live stream; a District filter in the query limits the panel to that
+  district; a historical range shows historical values;
+- after the server was stopped and restarted, the stream recovered without a reload.
+
+The problems found in the same run (single-metric queries, generated data on empty frames, stale
+and historical labels, eco-routing savings) are listed with evidence in
+[INTEGRATION_HANDOFF.md](INTEGRATION_HANDOFF.md).
 
 ## 4. Using the connection status (optional)
 
@@ -107,8 +123,13 @@ about 4 minutes at 1 s and about 4 hours at 60 s. The query editor shows this sp
 
 ## 5. Coordination notes for Furkan
 
-These are observations from reading the panel's code. Each one is a suggestion for you to decide on.
-None of them blocks the integration.
+These are observations from reading the panel's code (Phase I). Each one is a suggestion for you to
+decide on. **Status after 0b77363 (verified in Grafana):** #1, #3, #4 and #6 are resolved; #5 is
+partly resolved (CO₂ values are labelled as estimates and the 132 g/min factor is stated, but no
+source for it has been identified yet); #2 is partly resolved (rows without occupancy or district,
+or with occupancy outside 0–100, are skipped; the AI panel still derives missing traffic, PM2.5 and
+cruise values from occupancy, which never happens with this data source's All-metrics frames). Details
+in [INTEGRATION_HANDOFF.md §0](INTEGRATION_HANDOFF.md#0-status-after-the-fixes-in-0b77363).
 
 | #   | Observation                                                                                                                        | Effect                                                                                                                                                                                                              | Suggestion                                                                                                                                                      |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -121,11 +142,12 @@ None of them blocks the integration.
 
 ### Shared repository topics (not owned by either plugin)
 
-| Topic                         | Observation                                                                                                                                                                                                       | Suggestion                                                                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grafana internal plugin files | `plugins/tempo`, `plugins/prometheus` and the `grafana-*-app` folders are tracked in git, although `.gitignore` excludes them. Grafana rewrites them when it starts (`plugins/tempo` currently shows as modified) | Run `git rm -r --cached` on those folders in a separate, agreed commit, so they stop producing diffs. Neither of our plugin folders is affected |
-| Grafana image version         | `docker-compose.yml` uses `grafana/grafana:latest` (13.3.2 when tested; the SDK is 13.2.4)                                                                                                                        | Pin a tested version, for example `grafana/grafana:13.3.2`, so a new release cannot break the demo                                              |
-| Network exposure              | `docker-compose.yml` publishes port 3000 on every interface with anonymous **Admin** access                                                                                                                       | Use the personal override file described in the README, or bind `127.0.0.1:3000:3000` in the shared file after team agreement                   |
+| Topic                         | Observation                                                                                | Suggestion                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grafana internal plugin files | Were tracked in git although `.gitignore` excludes them; Grafana rewrites them at start-up | **Done (team decision):** removed from the index with `git rm -r --cached` in a separate commit on `ozgur/datasource-websocket`; files stay on disk and are ignored |
+| Grafana image version         | `grafana/grafana:latest`                                                                   | **Done in 0b77363:** pinned to `grafana/grafana:13.3.2`                                                                                                             |
+| Network exposure              | Port 3000 on every interface with anonymous **Admin** access                               | **Done in 0b77363:** `127.0.0.1:3000:3000`; the personal override file is no longer needed                                                                          |
+| Built plugins in git          | Panel builds committed in 2c51187; the data source build was not                           | **Done (team decision):** all three `dist/` folders are committed; rebuild and commit `dist/` with every source change                                              |
 
 ## 6. Contact points in the code
 

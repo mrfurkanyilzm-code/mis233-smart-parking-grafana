@@ -13,6 +13,31 @@ the local development container. The methods are described in [TESTING.md](../TE
 **Screenshot note.** In some full-page screenshots, Grafana's sticky header or panel header appears
 twice. This comes from the full-page capture technique, not from the plugin.
 
+## integration — combined system after merging `main` (2026-12-03)
+
+The data source together with the Smart Parking AI panel and the City KPI panel from `main`
+(2c51187), in Grafana 13.3.2 started with the shared compose file and the localhost override.
+
+| File                         | Content                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `OBSERVATIONS.md`            | Environment, the 17 scenarios with the values measured in the run, build provenance of the panels, regression summary                    |
+| `integration-dashboard.json` | The temporary integration dashboard (AI panel, KPI panel and a reference Table, all querying the Urban Mobility data source)              |
+| `screenshots/01` … `11`      | Save & test, live dashboard (t0, t+20 s), District filter, single metric, historical range, empty data, light theme, provisioned dashboard, server down, recovered |
+| `regression/*.txt`           | Full regression after the merge: server 140/140, contract 4/4, Jest 170/170, Playwright 19/19, type checks, ESLint, Prettier, builds      |
+
+### integration/after-0b77363 — the same checks after the panel fixes
+
+After Furkan's fixes (`main` 0b77363) were merged, with Grafana 13.3.2 started from the shared
+compose file only and the provisioned data source and dashboard.
+
+| File                          | Content                                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `OBSERVATIONS.md`             | Environment, build provenance of the panels, 10 scenarios with measured and independently computed values, regression summary          |
+| `combined-run-output.txt`     | Console output of the check scripts (panel texts and expected values)                                                                  |
+| `post-fix-check-dashboard.json` | The temporary check dashboard (AI panel, KPI panel and a reference Table on the provisioned data source)                              |
+| `screenshots/00` … `11`       | Provisioned dashboard, live, District filter, single metric, historical range, empty data, light theme, server down, recovered, Test    |
+| `regression/*.txt`            | Full regression after the second merge: server 140/140 (98.13 % lines), contract 4/4, Jest 170/170, Playwright 19/19, type checks, ESLint, Prettier, builds |
+
 ## final-checks — final verification (re-run in Phase J)
 
 | File                                                          | Content                                                                                                                                                                                                                                                                                             |

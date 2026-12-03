@@ -5,11 +5,11 @@ changed. If the team wants container support, the files proposed in §4 can be a
 
 ## 1. Current set-up
 
-| Component   | Runs                                                                                                                 | Started with                                                                |
-| ----------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Grafana     | Docker container `mis233-grafana` (shared `docker-compose.yml` plus a personal override that binds `127.0.0.1:3000`) | `docker compose -f docker-compose.yml -f ~/Projects/mis233-local.yml up -d` |
-| ws-server   | Node.js 24 on the Mac                                                                                                | `cd ws-server && npm start`                                                 |
-| Plugin code | Loaded by Grafana from `plugins/`, executed in the **browser**                                                       | —                                                                           |
+| Component   | Runs                                                                                                                 | Started with                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Grafana     | Docker container `mis233-grafana` (shared `docker-compose.yml`: `grafana/grafana:13.3.2`, bound to `127.0.0.1:3000`) | `docker compose up -d`      |
+| ws-server   | Node.js 24 on the Mac                                                                                                | `cd ws-server && npm start` |
+| Plugin code | Loaded by Grafana from `plugins/`, executed in the **browser**                                                       | —                           |
 
 ## 2. The key point: the browser connects, not Grafana
 
@@ -78,7 +78,7 @@ services:
 Start everything:
 
 ```bash
-docker compose -f docker-compose.yml -f ~/Projects/mis233-local.yml -f ws-server/compose.ws.yml up -d --build
+docker compose -f docker-compose.yml -f ws-server/compose.ws.yml up -d --build
 ```
 
 The contract files are inside `ws-server/src/contract/`, so they are included in the image by `COPY src`.
@@ -106,4 +106,4 @@ one end-to-end run against the container.
 `plugins/ozgur-mobility-datasource/docker-compose.yaml` and `npm run server` come from the Grafana
 plugin template. They start a **second** Grafana (container `ozgur-mobility-datasource`) on port 3000,
 published on all interfaces. This project does not use them. Running them would collide with
-`mis233-grafana` on port 3000. Use the shared compose file with the personal override instead.
+`mis233-grafana` on port 3000. Use the shared compose file instead.

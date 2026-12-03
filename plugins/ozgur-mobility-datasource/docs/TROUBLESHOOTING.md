@@ -45,12 +45,12 @@ Connection failed) shows the live state; hover over it for the last error.
 
 ## Grafana and plugin loading
 
-| Symptom                                          | Cause                                                                   | Fix                                                                                                                        |
-| ------------------------------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Data source type missing under _Add data source_ | Plugin not built, or Grafana not restarted after a `plugin.json` change | `cd plugins/ozgur-mobility-datasource && npm run build`, then `docker restart mis233-grafana`                              |
-| "Error loading: mis233-smartparkingai-panel"     | The AI panel has no `dist/` folder                                      | Build the AI panel (see [TEAMMATE_INTEGRATION.md](TEAMMATE_INTEGRATION.md))                                                |
-| Changes to the plugin code are not visible       | Old bundle in the browser                                               | `npm run build` (or keep `npm run dev` running) and reload the page                                                        |
-| "unsigned plugin" errors                         | The plugin is not in `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS`        | The shared compose file already lists `ozgur-mobility-datasource`; restart Grafana with the override command in the README |
+| Symptom                                          | Cause                                                                   | Fix                                                                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Data source type missing under _Add data source_ | Plugin not built, or Grafana not restarted after a `plugin.json` change | `cd plugins/ozgur-mobility-datasource && npm run build`, then `docker restart mis233-grafana`                                            |
+| "Error loading: mis233-smartparkingai-panel"     | The AI panel's `dist/` folder is missing (old checkout)                 | Pull the current `main`: the panel builds are committed. Otherwise build the panel in its own folder                                     |
+| Changes to the plugin code are not visible       | Old bundle in the browser                                               | `npm run build` (or keep `npm run dev` running) and reload the page                                                                      |
+| "unsigned plugin" errors                         | The plugin is not in `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS`        | The shared compose file already lists `ozgur-mobility-datasource`; recreate Grafana with `docker compose up -d --force-recreate grafana` |
 
 ## Server start-up
 
