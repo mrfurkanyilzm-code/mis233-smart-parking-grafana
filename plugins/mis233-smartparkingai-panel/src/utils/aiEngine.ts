@@ -236,98 +236,110 @@ export function generateFallbackRecords(now = Date.now()): ParkingRecord[] {
   return records;
 }
 
-export function extractParkingRecords(series: DataFrame[]): { records: ParkingRecord[]; isSimulated: boolean } {
-  if (!series || series.length === 0 || !series.some((fr) => fr.fields.some((f) => /district|lot/i.test(f.name)))) {
-    return { records: generateFallbackRecords(), isSimulated: true };
-  }
-
-  const parsed: ParkingRecord[] = [];
-
-  for (const frame of series) { if (!frame.fields.some(f=>/district|lot/i.test(f.name))) continue;
-    const timeField = frame.fields.find((f) => f.type === FieldType.time || f.name.toLowerCase() === 'time');
-    const districtField = frame.fields.find((f) => f.name.toLowerCase() === 'district');
-    const lotField = frame.fields.find((f) => f.name.toLowerCase() === 'lot_name' || f.name.toLowerCase() === 'lotname');
-    const occField = frame.fields.find(
-      (f) => f.name.toLowerCase() === 'occupancy_rate' || f.name.toLowerCase() === 'occupancy' || (Boolean(districtField) && f.type === FieldType.number)
-    );
-    const trafficField = frame.fields.find((f) => f.name.toLowerCase() === 'traffic_density');
-    const pm25Field = frame.fields.find((f) => f.name.toLowerCase() === 'pm25');
-    const cruisingField = frame.fields.find((f) => f.name.toLowerCase() === 'cruising_minutes');
-
-    if (!occField || occField.values.length === 0) {
-      continue;
-    }
-
-    const rowCount = occField.values.length;
-    for (let i = 0; i < rowCount; i++) {
-      const rawOcc = Number(occField.values[i]);
-      if (!Number.isFinite(rawOcc)) {
-        continue;
-      }
-
-      const normalizedOcc = rawOcc >= 0 && rawOcc <= 100 ? rawOcc : clamp(50 + (rawOcc % 45), 15, 98);
-      const ts = timeField ? Number(timeField.values[i]) : Date.now() - (rowCount - i) * 60000;
-      const district = districtField ? String(districtField.values[i]) : 'Beşiktaş';
-      const lotName = lotField ? String(lotField.values[i]) : `${district} Merkez Otoparkı`;
-      const traffic = trafficField ? Number(trafficField.values[i]) : round2(clamp(normalizedOcc * 0.92, 15, 98));
-      const pm25 = pm25Field ? Number(pm25Field.values[i]) : round2(clamp(22 + normalizedOcc * 0.48, 12, 125));
-      const cruising = cruisingField
-        ? Number(cruisingField.values[i])
-        : round2(clamp(3 + Math.max(0, normalizedOcc - 55) * 0.35, 2, 25));
-
-      parsed.push({
-        time: ts,
-        district,
-        lotName,
-        occupancyRate: round2(normalizedOcc),
-        trafficDensity: round2(traffic),
-        pm25: round2(pm25),
-        cruisingMinutes: round2(cruising),
-      });
-    }
-  }
-
-  if (parsed.length === 0) {
-    return { records: generateFallbackRecords(), isSimulated: true };
-  }
-
-  return { records: parsed, isSimulated: false };
+export interface ExtractionResult {
+  records: ParkingRecord[];
+  isSimulated: boolean;
+  isStale: boolean;
+  lastUpdateMs: number | null;
 }
 
-export function analyzeParkingLots(
-  records: ParkingRecord[],
-  horizonMinutes: ForecastHorizon,
-  warningThreshold: number,
-  criticalThreshold: number
-): LotAnalysis[] {
-  const grouped = new Map<string, ParkingRecord[]>();
-  for (const rec of records) {
-    const key = `${rec.district}::${rec.lotName}`;
-    const list = grouped.get(key) ?? [];
-    list.push(rec);
-    grouped.set(key, list);
-  }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
+function toTimestamp(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+export function extractParkingRecords(series: DataFrame[], enableDemoFallback = false): ExtractionResult {
+  if (!series || series.length === 0) {
+    return enableDemoFallback ? { records: generateFallbackRecords(), isSimulated: true, isStale: false, lastUpdateMs: Date.now() } : { records: [], isSimulated: false, isStale: false, lastUpdateMs: null };
+  }
+  const parsed: ParkingRecord[] = [];
+  let isStale = false;
+  let lastUpdateMs: number | null = null;
+  for (const frame of series) {
+    const custom = frame.meta?.custom;
+    const connection = isRecord(custom) && isRecord(custom.connection) ? custom.connection : null;
+    if (connection) {
+      const state = typeof connection.state === 'string' ? connection.state.toLowerCase() : '';
+      const status = typeof connection.status === 'string' ? connection.status.toLowerCase() : '';
+      if (
+        connection.stale === true ||
+        state === 'disconnected' ||
+        state === 'closed' ||
+        status === 'disconnected' ||
+        connection.connected === false
+      ) {
+        isStale = true;
+      }
+      const connectionUpdate = toTimestamp(connection.lastUpdate);
+      if (connectionUpdate !== null) {
+        lastUpdateMs = Math.max(lastUpdateMs ?? 0, connectionUpdate);
+      }
+    }
+    const timeField = frame.fields.find((f) => f.type === FieldType.time || f.name.toLowerCase() === "time");
+    const districtField = frame.fields.find((f) => f.name.toLowerCase() === "district");
+    const lotField = frame.fields.find((f) => f.name.toLowerCase() === "lot_name" || f.name.toLowerCase() === "lotname");
+    const occField = frame.fields.find((f) => f.name.toLowerCase() === "occupancy_rate" || f.name.toLowerCase() === "occupancy");
+    const trafficField = frame.fields.find((f) => f.name.toLowerCase() === "traffic_density");
+    const pm25Field = frame.fields.find((f) => f.name.toLowerCase() === "pm25");
+    const cruisingField = frame.fields.find((f) => f.name.toLowerCase() === "cruising_minutes");
+    if (!occField || !districtField || occField.values.length === 0) continue;
+    for (let i = 0; i < occField.values.length; i++) {
+      const rawOccValue = occField.values[i];
+      const distVal = districtField.values[i];
+      if (rawOccValue == null || String(rawOccValue).trim() === '') continue;
+      const rawOcc = Number(rawOccValue);
+      if (!Number.isFinite(rawOcc) || rawOcc < 0 || rawOcc > 100 || distVal == null || String(distVal).trim() === "") continue;
+      const rawTime = timeField?.values[i];
+      const timeValue = rawTime == null ? null : Number(rawTime);
+      const ts =
+        timeValue !== null && Number.isFinite(timeValue)
+          ? timeValue
+          : Date.now() - (occField.values.length - i) * 60000;
+      const district = String(distVal).trim();
+      const lotName = lotField && lotField.values[i] != null ? String(lotField.values[i]) : district + " Merkez Otoparkı";
+      const tVal = trafficField?.values[i];
+      const pVal = pm25Field?.values[i];
+      const cVal = cruisingField?.values[i];
+      const traffic = tVal != null && Number.isFinite(Number(tVal)) ? Number(tVal) : round2(clamp(rawOcc * 0.92, 15, 98));
+      const pm25 = pVal != null && Number.isFinite(Number(pVal)) ? Number(pVal) : round2(clamp(22 + rawOcc * 0.48, 12, 125));
+      const cruising = cVal != null && Number.isFinite(Number(cVal)) ? Number(cVal) : round2(clamp(3 + Math.max(0, rawOcc - 55) * 0.35, 2, 25));
+      parsed.push({ time: ts, district, lotName, occupancyRate: round2(rawOcc), trafficDensity: round2(traffic), pm25: round2(pm25), cruisingMinutes: round2(cruising) });
+    }
+  }
+  if (parsed.length === 0) {
+    return enableDemoFallback ? { records: generateFallbackRecords(), isSimulated: true, isStale: false, lastUpdateMs: Date.now() } : { records: [], isSimulated: false, isStale, lastUpdateMs };
+  }
+  const newestTs = Math.max(...parsed.map((r) => r.time));
+  return { records: parsed, isSimulated: false, isStale, lastUpdateMs: lastUpdateMs ?? newestTs };
+}
+export function analyzeParkingLots(records: ParkingRecord[], horizonMinutes: ForecastHorizon, warningThreshold: number, criticalThreshold: number): LotAnalysis[] {
+  const grouped = new Map<string, ParkingRecord[]>();
+  for (const rec of records) { const k = rec.district + "::" + rec.lotName; const l = grouped.get(k) ?? []; l.push(rec); grouped.set(k, l); }
   const stepSizeMinutes = 5;
   const steps = Math.max(1, Math.round(horizonMinutes / stepSizeMinutes));
   const results: LotAnalysis[] = [];
-
   grouped.forEach((lotRecords) => {
     const sorted = [...lotRecords].sort((a, b) => a.time - b.time);
     const latest = sorted[sorted.length - 1];
-
     const hw = runHoltWinters(sorted, steps);
     const ridge = runMultivariateRidge(sorted, steps);
-
     const invHw = 1 / (hw.metrics.rmse * hw.metrics.rmse + 0.25);
     const invRidge = 1 / (ridge.metrics.rmse * ridge.metrics.rmse + 0.25);
     const weightHw = round2(invHw / (invHw + invRidge));
     const weightRidge = round2(1 - weightHw);
-
     const ensembleRmse = round2(Math.sqrt(weightHw * hw.metrics.rmse ** 2 + weightRidge * ridge.metrics.rmse ** 2));
     const ensembleMae = round2(weightHw * hw.metrics.mae + weightRidge * ridge.metrics.mae);
     const ensembleMape = round2(weightHw * hw.metrics.mape + weightRidge * ridge.metrics.mape);
-
     const forecasts: ForecastPoint[] = [];
     for (let i = 0; i < steps; i++) {
       const stepMin = (i + 1) * stepSizeMinutes;
@@ -335,78 +347,27 @@ export function analyzeParkingLots(
       const ridgeVal = ridge.forecasts[i];
       const ensVal = round2(clamp(weightHw * hwVal + weightRidge * ridgeVal, 0, 100));
       const sigma = Math.max(1.8, ensembleRmse) * Math.sqrt(1 + 0.14 * (i + 1));
-
-      forecasts.push({
-        stepMinutes: stepMin,
-        timestamp: latest.time + stepMin * 60 * 1000,
-        holtWinters: hwVal,
-        ridgeRegression: ridgeVal,
-        ensemble: ensVal,
-        lowerBound: round2(clamp(ensVal - 1.96 * sigma, 0, 100)),
-        upperBound: round2(clamp(ensVal + 1.96 * sigma, 0, 100)),
-      });
+      forecasts.push({ stepMinutes: stepMin, timestamp: latest.time + stepMin * 60 * 1000, holtWinters: hwVal, ridgeRegression: ridgeVal, ensemble: ensVal, lowerBound: round2(clamp(ensVal - 1.96 * sigma, 0, 100)), upperBound: round2(clamp(ensVal + 1.96 * sigma, 0, 100)) });
     }
-
     const predictedEndOccupancy = forecasts[forecasts.length - 1]?.ensemble ?? latest.occupancyRate;
     const trendDelta = round2(predictedEndOccupancy - latest.occupancyRate);
-
-    let status: 'optimal' | 'warning' | 'critical' = 'optimal';
-    if (predictedEndOccupancy >= criticalThreshold || latest.occupancyRate >= criticalThreshold) {
-      status = 'critical';
-    } else if (predictedEndOccupancy >= warningThreshold || latest.occupancyRate >= warningThreshold) {
-      status = 'warning';
-    }
-
-    results.push({
-      district: latest.district,
-      lotName: latest.lotName,
-      latest,
-      history: sorted.slice(-16),
-      forecasts,
-      predictedEndOccupancy,
-      trendDelta,
-      metrics: {
-        holtWinters: { ...hw.metrics, weight: weightHw },
-        ridgeRegression: { ...ridge.metrics, weight: weightRidge },
-        ensemble: {
-          modelName: 'Adaptive AI Ensemble',
-          mae: ensembleMae,
-          rmse: ensembleRmse,
-          mape: ensembleMape,
-          weight: 1,
-        },
-      },
-      status,
-    });
+    let status: "optimal" | "warning" | "critical" = "optimal";
+    if (predictedEndOccupancy >= criticalThreshold || latest.occupancyRate >= criticalThreshold) status = "critical";
+    else if (predictedEndOccupancy >= warningThreshold || latest.occupancyRate >= warningThreshold) status = "warning";
+    results.push({ district: latest.district, lotName: latest.lotName, latest, history: sorted.slice(-16), forecasts, predictedEndOccupancy, trendDelta, metrics: { holtWinters: { ...hw.metrics, weight: weightHw }, ridgeRegression: { ...ridge.metrics, weight: weightRidge }, ensemble: { modelName: "Adaptive AI Ensemble", mae: ensembleMae, rmse: ensembleRmse, mape: ensembleMape, weight: 1 } }, status });
   });
-
   return results.sort((a, b) => b.predictedEndOccupancy - a.predictedEndOccupancy);
 }
-
 export function buildEcoRecommendation(lots: LotAnalysis[], selectedLot: LotAnalysis): EcoRoutingRecommendation {
   const bestAlternative = [...lots].sort((a, b) => a.predictedEndOccupancy - b.predictedEndOccupancy)[0] ?? selectedLot;
-
   const pm25 = selectedLot.latest.pm25;
-  const pm25ExposureLevel: 'Low' | 'Moderate' | 'High' = pm25 > 65 ? 'High' : pm25 >= 35 ? 'Moderate' : 'Low';
-
-  const savedMinutes = round2(Math.max(1.5, selectedLot.latest.cruisingMinutes - bestAlternative.latest.cruisingMinutes));
+  const pm25ExposureLevel: "Low" | "Moderate" | "High" = pm25 > 65 ? "High" : pm25 >= 35 ? "Moderate" : "Low";
+  const rawDiff = round2(selectedLot.latest.cruisingMinutes - bestAlternative.latest.cruisingMinutes);
+  const savedMinutes = rawDiff > 0 ? rawDiff : 0;
   const savedCo2Grams = Math.round(savedMinutes * 132);
-
   const isSameLot = selectedLot.lotName === bestAlternative.lotName;
-  const message = isSameLot
-    ? `${selectedLot.lotName} currently offers optimal capacity (${selectedLot.predictedEndOccupancy}% forecast) with minimal cruising emissions.`
-    : `Divert incoming drivers from ${selectedLot.lotName} (${selectedLot.predictedEndOccupancy}% forecast) to ${bestAlternative.lotName} (${bestAlternative.predictedEndOccupancy}% forecast) to cut ${savedMinutes} min cruising & ${savedCo2Grams}g CO₂/vehicle.`;
-
-  return {
-    sourceLot: selectedLot.lotName,
-    sourceDistrict: selectedLot.district,
-    sourcePredictedOcc: selectedLot.predictedEndOccupancy,
-    targetLot: bestAlternative.lotName,
-    targetDistrict: bestAlternative.district,
-    targetPredictedOcc: bestAlternative.predictedEndOccupancy,
-    savedCruisingMinutes: savedMinutes,
-    savedCo2Grams,
-    pm25ExposureLevel,
-    message,
-  };
+  const message = isSameLot || savedMinutes <= 0
+    ? selectedLot.lotName + " (" + selectedLot.predictedEndOccupancy + "% forecast) currently offers optimal capacity or minimal cruising time; no diversion CO₂ saving expected."
+    : "Divert incoming drivers from " + selectedLot.lotName + " (" + selectedLot.predictedEndOccupancy + "% forecast) to " + bestAlternative.lotName + " (" + bestAlternative.predictedEndOccupancy + "% forecast) to cut est. " + savedMinutes + " min cruising & ~" + savedCo2Grams + "g CO₂/vehicle (132 g/min factor).";
+  return { sourceLot: selectedLot.lotName, sourceDistrict: selectedLot.district, sourcePredictedOcc: selectedLot.predictedEndOccupancy, targetLot: bestAlternative.lotName, targetDistrict: bestAlternative.district, targetPredictedOcc: bestAlternative.predictedEndOccupancy, savedCruisingMinutes: savedMinutes, savedCo2Grams, pm25ExposureLevel, message };
 }

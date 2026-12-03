@@ -10,6 +10,7 @@ interface ForecastChartProps {
   accentColor: string;
   width: number;
   height: number;
+  anchorLabel?: string;
 }
 
 export const ForecastChart: React.FC<ForecastChartProps> = ({
@@ -21,6 +22,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
   accentColor,
   width,
   height,
+  anchorLabel = 'Now',
 }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
@@ -204,7 +206,7 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
               {allNodes[0].label}
             </text>
             <text x={splitX} y={chartHeight - 6} fontSize="10" fill="#cbd5e1" textAnchor="middle">
-              Now
+              {anchorLabel}
             </text>
             <text x={chartWidth - padRight} y={chartHeight - 6} fontSize="10" fill={accentColor} textAnchor="end">
               {allNodes[allNodes.length - 1].label}

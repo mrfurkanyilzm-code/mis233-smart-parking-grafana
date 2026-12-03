@@ -49,10 +49,12 @@ describe('Smart Parking Client-Side AI Engine', () => {
     expect(eco.message).toContain('CO₂');
   });
 
-  test('extractParkingRecords parses Grafana DataFrames and falls back when empty', () => {
+  test('extractParkingRecords waits by default and uses fallback records only when demo mode is enabled', () => {
     const emptyRes = extractParkingRecords([]);
-    expect(emptyRes.isSimulated).toBe(true);
-    expect(emptyRes.records.length).toBeGreaterThan(0);
+    expect(emptyRes.isSimulated).toBe(false);
+    expect(emptyRes.records).toHaveLength(0);
+    expect(extractParkingRecords([], true).records.length).toBeGreaterThan(0);
+    expect(extractParkingRecords([], true).isSimulated).toBe(true);
 
     const frame = toDataFrame({
       name: 'parking',
@@ -71,5 +73,53 @@ describe('Smart Parking Client-Side AI Engine', () => {
     expect(parsed.isSimulated).toBe(false);
     expect(parsed.records).toHaveLength(3);
     expect(parsed.records[2].occupancyRate).toBe(85);
+  });
+
+  test('requires district and occupancy and skips invalid occupancy or empty districts', () => {
+    const metricOnlyFrame = toDataFrame({
+      fields: [
+        { name: 'pm25', type: FieldType.number, values: [12, 14] },
+        { name: 'occupancy_rate', type: FieldType.number, values: [50, 60] },
+      ],
+    });
+    const invalidRowsFrame = toDataFrame({
+      fields: [
+        { name: 'district', type: FieldType.string, values: ['Kadıköy', ' ', 'Beşiktaş', 'Levent', 'Üsküdar'] },
+        { name: 'occupancy', type: FieldType.number, values: [45, 70, -1, 101, ' '] },
+      ],
+    });
+
+    expect(extractParkingRecords([metricOnlyFrame]).records).toHaveLength(0);
+    const result = extractParkingRecords([metricOnlyFrame, invalidRowsFrame]);
+    expect(result.records).toHaveLength(1);
+    expect(result.records[0].district).toBe('Kadıköy');
+    expect(result.records[0].occupancyRate).toBe(45);
+  });
+
+  test('does not report diversion or CO2 savings when cruising time does not improve', () => {
+    const analyses = analyzeParkingLots(generateFallbackRecords(1700000000000), 30, 75, 90);
+    const bestAlternative = analyses[analyses.length - 1];
+    const recommendation = buildEcoRecommendation(analyses, bestAlternative);
+
+    expect(recommendation.savedCruisingMinutes).toBe(0);
+    expect(recommendation.savedCo2Grams).toBe(0);
+    expect(recommendation.message).toContain('no diversion');
+    expect(recommendation.message).not.toContain('132 g/min');
+  });
+
+  test('marks connection-stale frames and preserves their last update time', () => {
+    const lastUpdate = 1700000000000;
+    const frame = toDataFrame({
+      fields: [
+        { name: 'time', type: FieldType.time, values: [lastUpdate] },
+        { name: 'district', type: FieldType.string, values: ['Kadıköy'] },
+        { name: 'occupancy_rate', type: FieldType.number, values: [45] },
+      ],
+    });
+    frame.meta = { custom: { connection: { stale: true, lastUpdate } } };
+
+    const result = extractParkingRecords([frame]);
+    expect(result.isStale).toBe(true);
+    expect(result.lastUpdateMs).toBe(lastUpdate);
   });
 });

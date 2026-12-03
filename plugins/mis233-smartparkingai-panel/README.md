@@ -1,4 +1,12 @@
-# Grafana panel plugin template
+# Smart Parking AI Panel
+
+## Data requirements
+
+The panel requires query rows containing both `district` and `occupancy_rate` (or `occupancy`), with occupancy
+values from 0 to 100. Optional `lot_name`, `time`, `traffic_density`, `pm25`, and `cruising_minutes` fields add
+detail to the forecasts and recommendations. Generated demo records are disabled by default and can be enabled
+in the panel options. Eco-routing and CO₂ savings are only presented when an alternative has a strictly lower
+cruising time; CO₂ is estimated using 132 g/min.
 
 This template is a starting point for building a panel plugin for Grafana.
 
