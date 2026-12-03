@@ -16,6 +16,10 @@
         "y": 0
       },
       "id": 1,
+      "datasource": {
+        "type": "ozgur-mobility-datasource",
+        "uid": "ozgur-urban-mobility"
+      },
       "options": {
         "criticalThreshold": 90,
         "developerName": "Muhammet Furkan Yılmaz",
@@ -24,7 +28,12 @@
         "visualTheme": "ocean",
         "warningThreshold": 75
       },
-      "targets": [],
+      "targets": [
+        {
+          "refId": "A",
+          "metric": "all"
+        }
+      ],
       "title": "City-Wide Smart Parking Sustainability KPIs",
       "type": "mis233-smartparking-kpi-panel"
     },
@@ -36,6 +45,10 @@
         "y": 8
       },
       "id": 2,
+      "datasource": {
+        "type": "ozgur-mobility-datasource",
+        "uid": "ozgur-urban-mobility"
+      },
       "options": {
         "aiModelMode": "ensemble",
         "criticalThreshold": 90,
@@ -45,12 +58,17 @@
         "visualTheme": "emerald",
         "warningThreshold": 75
       },
-      "targets": [],
+      "targets": [
+        {
+          "refId": "A",
+          "metric": "all"
+        }
+      ],
       "title": "AI Parking Occupancy Forecasting & Cruising Emission Forecaster",
       "type": "mis233-smartparkingai-panel"
     }
   ],
-  "refresh": "10s",
+  "refresh": "",
   "schemaVersion": 39,
   "tags": [
     "mis233",

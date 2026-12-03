@@ -2,7 +2,16 @@
 
 Remove any remaining comments before publishing as these may be displayed on Grafana.com -->
 
-# Smart-Parking-Ai-Panel
+# Smart Parking KPI Panel
+
+## Data requirements
+
+The panel computes occupancy, district bars, and congestion alerts from query rows containing both `district` and
+`occupancy_rate` (or `occupancy`), with occupancy values from 0 to 100. Optional `pm25` and `cruising_minutes`
+fields power air-quality and estimated CO₂ KPIs; missing optional metrics are shown as unavailable rather than
+generated. Demo data is disabled by default and can be enabled in the panel options.
+
+The dashboard provisions the OZGUR Urban Mobility datasource and queries its `all` metric.
 
 <!-- To help maximize the impact of your README and improve usability for users, we propose the following loose structure:
 

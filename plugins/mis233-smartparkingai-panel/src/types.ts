@@ -10,6 +10,7 @@ export interface SmartParkingOptions {
   aiModelMode: AIModelMode;
   visualTheme: VisualThemeMode;
   showBenchmarkTable: boolean;
+  enableDemoMode?: boolean;
 }
 
 export interface ParkingRecord {
