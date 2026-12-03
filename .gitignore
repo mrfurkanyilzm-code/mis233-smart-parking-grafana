@@ -8,3 +8,4 @@ dist/
 plugins/*
 !plugins/mis233-smartparkingai-panel/
 !plugins/ozgur-mobility-datasource/
+!plugins/mis233-smartparking-kpi-panel/

@@ -1,11 +1,9 @@
 {
-  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "panel",
-  "name": "Smart Parking AI Panel",
-  "id": "mis233-smartparkingai-panel",
+  "name": "Smart Parking City KPI Panel",
+  "id": "mis233-smartparking-kpi-panel",
   "info": {
-    "keywords": ["panel", "ai", "smart-parking", "forecasting", "mis233"],
-    "description": "Client-Side AI Parking Occupancy Forecasting & Cruising Emission Analytics Panel - Developed by Muhammet Furkan Yılmaz",
+    "description": "City-Wide Smart Parking KPI & Sustainability Panel",
     "author": {
       "name": "Muhammet Furkan Yılmaz"
     },
@@ -13,9 +11,8 @@
       "small": "img/logo.svg",
       "large": "img/logo.svg"
     },
-    "screenshots": [],
-    "version": "1.0.0",
-    "updated": "2026-12-02"
+    "version": "1.0.1",
+    "updated": "2026-12-03"
   },
   "dependencies": {
     "grafanaDependency": ">=10.4.0",

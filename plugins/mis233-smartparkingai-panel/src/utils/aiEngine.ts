@@ -237,18 +237,18 @@ export function generateFallbackRecords(now = Date.now()): ParkingRecord[] {
 }
 
 export function extractParkingRecords(series: DataFrame[]): { records: ParkingRecord[]; isSimulated: boolean } {
-  if (!series || series.length === 0) {
+  if (!series || series.length === 0 || !series.some((fr) => fr.fields.some((f) => /district|lot/i.test(f.name)))) {
     return { records: generateFallbackRecords(), isSimulated: true };
   }
 
   const parsed: ParkingRecord[] = [];
 
-  for (const frame of series) {
+  for (const frame of series) { if (!frame.fields.some(f=>/district|lot/i.test(f.name))) continue;
     const timeField = frame.fields.find((f) => f.type === FieldType.time || f.name.toLowerCase() === 'time');
     const districtField = frame.fields.find((f) => f.name.toLowerCase() === 'district');
     const lotField = frame.fields.find((f) => f.name.toLowerCase() === 'lot_name' || f.name.toLowerCase() === 'lotname');
     const occField = frame.fields.find(
-      (f) => f.name.toLowerCase() === 'occupancy_rate' || f.name.toLowerCase() === 'occupancy' || f.type === FieldType.number
+      (f) => f.name.toLowerCase() === 'occupancy_rate' || f.name.toLowerCase() === 'occupancy' || (Boolean(districtField) && f.type === FieldType.number)
     );
     const trafficField = frame.fields.find((f) => f.name.toLowerCase() === 'traffic_density');
     const pm25Field = frame.fields.find((f) => f.name.toLowerCase() === 'pm25');
