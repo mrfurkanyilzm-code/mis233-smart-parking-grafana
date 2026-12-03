@@ -1,0 +1,757 @@
+{
+ "result": {
+  "minutes": 30,
+  "startedAt": "2026-12-03T07:08:41.555Z",
+  "reconnect": {
+   "serverExitCode": 0,
+   "recoveredAfterRestartS": 7.1,
+   "includesDowntimeS": 5
+  },
+  "afterReconnect": {
+   "clients": 1,
+   "liveSubscriptions": 1
+  },
+  "consoleErrors": [
+   "WebSocket connection to 'ws://127.0.0.1:8080/v1/stream' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+   "WebSocket connection to 'ws://127.0.0.1:8080/v1/stream' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+  ],
+  "afterBrowserClosed": {
+   "clients": 0,
+   "liveSubscriptions": 0
+  },
+  "serverExitCodeAtEnd": 0,
+  "stats": {
+   "observations": 24872,
+   "errors": 0,
+   "unexpectedCloses": 0,
+   "churnCycles": 360,
+   "churnFailures": 0
+  }
+ },
+ "samples": {
+  "server": [
+   {
+    "min": 0.02,
+    "rss": 118308864,
+    "heapUsed": 14662976,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 0.52,
+    "rss": 75415552,
+    "heapUsed": 14763024,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 1.02,
+    "rss": 76627968,
+    "heapUsed": 15553808,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 1.52,
+    "rss": 76562432,
+    "heapUsed": 14761344,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 2.02,
+    "rss": 76955648,
+    "heapUsed": 15476616,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 2.53,
+    "rss": 77037568,
+    "heapUsed": 14634440,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 3.03,
+    "rss": 77447168,
+    "heapUsed": 15321952,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 3.53,
+    "rss": 77643776,
+    "heapUsed": 16252504,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 4.03,
+    "rss": 77250560,
+    "heapUsed": 14892144,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 4.53,
+    "rss": 77578240,
+    "heapUsed": 15537424,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 5.03,
+    "rss": 77774848,
+    "heapUsed": 15998408,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 5.53,
+    "rss": 77299712,
+    "heapUsed": 15055048,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 6.03,
+    "rss": 77643776,
+    "heapUsed": 15674048,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 6.53,
+    "rss": 77791232,
+    "heapUsed": 16151520,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 7.03,
+    "rss": 77365248,
+    "heapUsed": 15224800,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 7.54,
+    "rss": 77709312,
+    "heapUsed": 15897008,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 8.04,
+    "rss": 78053376,
+    "heapUsed": 16529952,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 8.52,
+    "rss": 77627392,
+    "heapUsed": 15565152,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 9.02,
+    "rss": 77791232,
+    "heapUsed": 16023544,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 9.53,
+    "rss": 78135296,
+    "heapUsed": 16687904,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 10.03,
+    "rss": 77676544,
+    "heapUsed": 15765040,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 10.53,
+    "rss": 78020608,
+    "heapUsed": 16416920,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 11.03,
+    "rss": 78282752,
+    "heapUsed": 16865960,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 11.53,
+    "rss": 77545472,
+    "heapUsed": 15922512,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 12.03,
+    "rss": 77938688,
+    "heapUsed": 16526656,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 12.53,
+    "rss": 78118912,
+    "heapUsed": 16978048,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 13.03,
+    "rss": 77692928,
+    "heapUsed": 15999968,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 13.54,
+    "rss": 78118912,
+    "heapUsed": 16654936,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 14.04,
+    "rss": 78315520,
+    "heapUsed": 17115384,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 14.52,
+    "rss": 77742080,
+    "heapUsed": 15933976,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 15.02,
+    "rss": 78151680,
+    "heapUsed": 16612496,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 15.53,
+    "rss": 78315520,
+    "heapUsed": 17106976,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 16.03,
+    "rss": 77889536,
+    "heapUsed": 16149064,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 16.53,
+    "rss": 78249984,
+    "heapUsed": 16782608,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 17.03,
+    "rss": 78430208,
+    "heapUsed": 17221032,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 17.53,
+    "rss": 77987840,
+    "heapUsed": 16300736,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 18.03,
+    "rss": 78364672,
+    "heapUsed": 16928360,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 18.53,
+    "rss": 78446592,
+    "heapUsed": 17400160,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 19.03,
+    "rss": 78004224,
+    "heapUsed": 16430672,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 19.53,
+    "rss": 78528512,
+    "heapUsed": 17286952,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 20.03,
+    "rss": 78725120,
+    "heapUsed": 17738680,
+    "clients": 8,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 20.53,
+    "rss": 78479360,
+    "heapUsed": 16988752,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 21.04,
+    "rss": 78692352,
+    "heapUsed": 17411352,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 21.54,
+    "rss": 78872576,
+    "heapUsed": 17892104,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 22.04,
+    "rss": 73383936,
+    "heapUsed": 17099848,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 22.54,
+    "rss": 74350592,
+    "heapUsed": 17549152,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 23.02,
+    "rss": 74366976,
+    "heapUsed": 17734528,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 23.52,
+    "rss": 53723136,
+    "heapUsed": 16740656,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 24.02,
+    "rss": 53903360,
+    "heapUsed": 17176648,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 24.53,
+    "rss": 54263808,
+    "heapUsed": 17791904,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 25.03,
+    "rss": 53821440,
+    "heapUsed": 16812408,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 25.53,
+    "rss": 54001664,
+    "heapUsed": 17217824,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 26.03,
+    "rss": 54214656,
+    "heapUsed": 17620024,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 26.53,
+    "rss": 44826624,
+    "heapUsed": 18188120,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 27.03,
+    "rss": 44236800,
+    "heapUsed": 17040376,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 27.53,
+    "rss": 44613632,
+    "heapUsed": 17632384,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 28.03,
+    "rss": 44793856,
+    "heapUsed": 18057208,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 28.53,
+    "rss": 44400640,
+    "heapUsed": 17048968,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 29.03,
+    "rss": 44597248,
+    "heapUsed": 17454328,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   },
+   {
+    "min": 29.54,
+    "rss": 44826624,
+    "heapUsed": 17901160,
+    "clients": 7,
+    "liveSubscriptions": 7,
+    "dropped": 0,
+    "historySize": 2888
+   }
+  ],
+  "browser": [
+   {
+    "min": 0.02,
+    "heapUsed": 30979784,
+    "heapTotal": 32325632,
+    "badge": "Connected"
+   },
+   {
+    "min": 1.02,
+    "heapUsed": 34476088,
+    "heapTotal": 35995648,
+    "badge": "Connected"
+   },
+   {
+    "min": 2.03,
+    "heapUsed": 35650376,
+    "heapTotal": 37306368,
+    "badge": "Connected"
+   },
+   {
+    "min": 3.03,
+    "heapUsed": 36614740,
+    "heapTotal": 38617088,
+    "badge": "Connected"
+   },
+   {
+    "min": 4.03,
+    "heapUsed": 34020048,
+    "heapTotal": 35471360,
+    "badge": "Connected"
+   },
+   {
+    "min": 5.03,
+    "heapUsed": 34699560,
+    "heapTotal": 36782080,
+    "badge": "Connected"
+   },
+   {
+    "min": 6.03,
+    "heapUsed": 34734316,
+    "heapTotal": 36782080,
+    "badge": "Connected"
+   },
+   {
+    "min": 7.04,
+    "heapUsed": 34841160,
+    "heapTotal": 36519936,
+    "badge": "Connected"
+   },
+   {
+    "min": 8.04,
+    "heapUsed": 34978968,
+    "heapTotal": 37568512,
+    "badge": "Connected"
+   },
+   {
+    "min": 9.02,
+    "heapUsed": 38591992,
+    "heapTotal": 42287104,
+    "badge": "Connected"
+   },
+   {
+    "min": 10.03,
+    "heapUsed": 35837348,
+    "heapTotal": 38354944,
+    "badge": "Connected"
+   },
+   {
+    "min": 11.03,
+    "heapUsed": 35894404,
+    "heapTotal": 37830656,
+    "badge": "Connected"
+   },
+   {
+    "min": 12.03,
+    "heapUsed": 35894768,
+    "heapTotal": 38092800,
+    "badge": "Connected"
+   },
+   {
+    "min": 13.04,
+    "heapUsed": 35935504,
+    "heapTotal": 38092800,
+    "badge": "Connected"
+   },
+   {
+    "min": 14.04,
+    "heapUsed": 35941336,
+    "heapTotal": 38092800,
+    "badge": "Connected"
+   },
+   {
+    "min": 15.02,
+    "heapUsed": 38486084,
+    "heapTotal": 42287104,
+    "badge": "Connected"
+   },
+   {
+    "min": 16.03,
+    "heapUsed": 36041500,
+    "heapTotal": 38617088,
+    "badge": "Connected"
+   },
+   {
+    "min": 17.03,
+    "heapUsed": 36064496,
+    "heapTotal": 38879232,
+    "badge": "Connected"
+   },
+   {
+    "min": 18.03,
+    "heapUsed": 36052344,
+    "heapTotal": 38354944,
+    "badge": "Connected"
+   },
+   {
+    "min": 19.03,
+    "heapUsed": 36094692,
+    "heapTotal": 38354944,
+    "badge": "Connected"
+   },
+   {
+    "min": 20.03,
+    "heapUsed": 36104436,
+    "heapTotal": 38354944,
+    "badge": "Connected"
+   },
+   {
+    "min": 21.04,
+    "heapUsed": 36141088,
+    "heapTotal": 38092800,
+    "badge": "Connected"
+   },
+   {
+    "min": 22.04,
+    "heapUsed": 36166244,
+    "heapTotal": 37830656,
+    "badge": "Connected"
+   },
+   {
+    "min": 23.02,
+    "heapUsed": 36194568,
+    "heapTotal": 38354944,
+    "badge": "Connected"
+   },
+   {
+    "min": 24.02,
+    "heapUsed": 38749284,
+    "heapTotal": 42811392,
+    "badge": "Connected"
+   },
+   {
+    "min": 25.03,
+    "heapUsed": 36216296,
+    "heapTotal": 38879232,
+    "badge": "Connected"
+   },
+   {
+    "min": 26.03,
+    "heapUsed": 36213336,
+    "heapTotal": 38879232,
+    "badge": "Connected"
+   },
+   {
+    "min": 27.03,
+    "heapUsed": 36204528,
+    "heapTotal": 38092800,
+    "badge": "Connected"
+   },
+   {
+    "min": 28.03,
+    "heapUsed": 36245084,
+    "heapTotal": 37830656,
+    "badge": "Connected"
+   },
+   {
+    "min": 29.03,
+    "heapUsed": 36267268,
+    "heapTotal": 38879232,
+    "badge": "Connected"
+   }
+  ]
+ }
+}
