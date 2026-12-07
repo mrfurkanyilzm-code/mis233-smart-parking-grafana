@@ -1,0 +1,25 @@
+
+> mobility-datasource@1.0.0 build
+> webpack -c ./.config/webpack/webpack.config.ts --env production
+
+assets by path contract/*.json 14.8 KiB
+  asset contract/contract-fixtures.json 12 KiB [compared for emit] [from: contract/contract-fixtures.json] [copied]
+  asset contract/mobility-contract.json 2.86 KiB [compared for emit] [from: contract/mobility-contract.json] [copied]
+assets by path *.md 1.9 KiB
+  asset README.md 1.85 KiB [compared for emit] [from: README.md] [copied]
+  asset CHANGELOG.md 53 bytes [compared for emit] [from: ../CHANGELOG.md] [copied]
+asset module.js 43.3 KiB [compared for emit] [minimized] (name: module) 1 related asset
+asset LICENSE 11.1 KiB [compared for emit] [from: ../LICENSE] [copied]
+asset plugin.json 1.17 KiB [emitted] [from: plugin.json] [copied]
+asset img/logo.svg 774 bytes [compared for emit] [from: img/logo.svg] [copied]
+orphan modules 99.8 KiB [orphan] 23 modules
+runtime modules 856 bytes 5 modules
+built modules 100 KiB [built]
+  modules by path external "@grafana/ 84 bytes
+    external "@grafana/data" 42 bytes [built] [code generated]
+    external "@grafana/ui" 42 bytes [built] [code generated]
+  ./module.ts + 23 modules 100 KiB [built] [code generated]
+  external "module" 42 bytes [built] [code generated]
+  external "rxjs" 42 bytes [built] [code generated]
+  external "react" 42 bytes [built] [code generated]
+webpack 5.113.0 compiled successfully in 512 ms

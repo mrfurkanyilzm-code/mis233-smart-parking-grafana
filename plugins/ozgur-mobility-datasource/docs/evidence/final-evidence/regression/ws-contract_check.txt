@@ -1,0 +1,18 @@
+
+> mobility-ws-server@0.1.0 contract:check
+> node --test test/contract-consistency.test.ts
+
+▶ cross-package contract consistency (ws-server ⇄ Grafana plugin)
+  ✔ mobility-contract.json is byte-identical in both packages (0.460292ms)
+  ✔ mobility-contract.json has identical parsed content in both packages (0.32625ms)
+  ✔ contract-fixtures.json is byte-identical in both packages (0.107125ms)
+  ✔ contract-fixtures.json has identical parsed content in both packages (0.181875ms)
+✔ cross-package contract consistency (ws-server ⇄ Grafana plugin) (1.6985ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.183083

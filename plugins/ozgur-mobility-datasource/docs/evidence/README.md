@@ -13,6 +13,15 @@ the local development container. The methods are described in [TESTING.md](../TE
 **Screenshot note.** In some full-page screenshots, Grafana's sticky header or panel header appears
 twice. This comes from the full-page capture technique, not from the plugin.
 
+## final-evidence — final screenshots and regression (2026-12-07)
+
+The submission screenshots of the data source and the WebSocket server, captured from the merged
+`main` code in Grafana 13.3.2 with the provisioned data source: config editor and attribution,
+successful and failed connection test, query editor, the seven-field live table, District filter,
+per-facility time series, stale-data warning, automatic reconnection, light theme and the server
+log. Also the raw server log of the capture and the full outputs of the final regression run. See
+[final-evidence/README.md](final-evidence/README.md).
+
 ## integration — combined system after merging `main` (2026-12-03)
 
 The data source together with the Smart Parking AI panel and the City KPI panel from `main`
