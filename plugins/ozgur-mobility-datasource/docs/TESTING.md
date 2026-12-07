@@ -2,18 +2,20 @@
 
 All results on this page come from real runs on 2026-12-03 (macOS 27, Apple Silicon, Node 24,
 Grafana 13.3.2 in Docker, Chromium from Playwright). The raw outputs are in
-[evidence/final-checks](evidence/final-checks). Nothing is mocked unless a section says so: the
+[evidence/final-checks](evidence/final-checks). The summary below was confirmed by a final run on
+2026-12-07 on the merged `main` code, with the same counts and coverage; its outputs and the final
+screenshots are in [evidence/final-evidence](evidence/final-evidence/README.md). Nothing is mocked unless a section says so: the
 integration and end-to-end tests use the real WebSocket server.
 
 ## 1. Summary
 
-| Suite                                      | Runner                             | Tests             | Result                                                     | Coverage (lines)                                              |
-| ------------------------------------------ | ---------------------------------- | ----------------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
-| Plugin unit and integration                | Jest 30                            | 170 in 12 suites  | 170 passed                                                 | 95.4 % (statements 94.9 %, branches 87.4 %, functions 96.1 %) |
-| Plugin end-to-end, including accessibility | Playwright + `@grafana/plugin-e2e` | 18 + 1 login step | 19 passed, twice in a row                                  | —                                                             |
-| WebSocket server                           | `node:test`                        | 140 in 30 suites  | 140 passed (also 3 × with coverage)                        | 98.1 % (branches 92.0 %, functions 96.0 %)                    |
-| Contract consistency                       | both packages                      | —                 | identical                                                  | —                                                             |
-| Static checks                              | `tsc`, ESLint, webpack             | —                 | typecheck, lint and production build pass in both packages | —                                                             |
+| Suite                                      | Runner                             | Tests             | Result                                                                                                                                                         | Coverage (lines)                                              |
+| ------------------------------------------ | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Plugin unit and integration                | Jest 30                            | 170 in 12 suites  | 170 passed                                                                                                                                                     | 95.4 % (statements 94.9 %, branches 87.4 %, functions 96.1 %) |
+| Plugin end-to-end, including accessibility | Playwright + `@grafana/plugin-e2e` | 18 + 1 login step | 19 passed, twice in a row                                                                                                                                      | —                                                             |
+| WebSocket server                           | `node:test`                        | 140 in 30 suites  | 140 passed (also 3 × with coverage)                                                                                                                            | 98.1 % (branches 92.0 %, functions 96.0 %)                    |
+| Contract consistency                       | both packages                      | —                 | identical                                                                                                                                                      | —                                                             |
+| Static checks                              | `tsc`, ESLint, Prettier, webpack   | —                 | plugin: type check, ESLint, Prettier and production build pass; ws-server: type check and `tsc` build pass (ws-server has no ESLint or Prettier configuration) | —                                                             |
 
 ## 2. How to run the tests
 

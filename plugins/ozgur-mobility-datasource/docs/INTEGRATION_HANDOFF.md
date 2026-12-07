@@ -20,6 +20,7 @@ Furkan fixed the findings in commit 0b77363 (`main`, 2026-12-03). The fixed stat
 `ozgur/datasource-websocket` (merge commit b030cf0) and checked again in Grafana 13.3.2, started with
 the shared `docker-compose.yml` only, with the provisioned data source and dashboard. Measurements
 and screenshots: [evidence/integration/after-0b77363/](evidence/integration/after-0b77363/OBSERVATIONS.md).
+The branch was then merged into `main` through pull request #1 (merge commit 3b6fdbc, 2026-12-03).
 
 **Build provenance.** Both panels were rebuilt from the 0b77363 sources outside the repository with
 the same tool versions: the rebuilt `dist/module.js` is byte-identical to the committed one for both
