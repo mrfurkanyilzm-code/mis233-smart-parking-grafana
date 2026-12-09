@@ -14,6 +14,16 @@ Boğaziçi Üniversitesi MIS 233 Advanced Web Development final projesi. Grafana
 3. [`mis233-smartparking-kpi-panel`](plugins/mis233-smartparking-kpi-panel/README.md), her tesisin zaman damgası en yeni olan kaydından doluluk, eşik durumu, PM2.5 ve filo CO₂ senaryosunu hesaplar. [`mis233-smartparkingai-panel`](plugins/mis233-smartparkingai-panel/README.md), tesis bazında doluluk tahminini ve alternatif otopark senaryosunu gösterir. Her iki panel de `ozgur-urban-mobility` UID’li kaynağı All metrics ile sorgular.
 4. [Grafana 13.3.2](docker-compose.yml), eklentileri ve [dashboard’u](provisioning/dashboards/smart-parking-dashboard.json) repo kökündeki Compose yapılandırmasından yükler. Dashboard yenilemesi kapalıdır. Varsayılan canlı sorgu beş saniyede bir yeni gözlem alır. Geçmiş aralıklar snapshot olarak, tamamen gelecekteki aralıklar boş olarak gösterilir. Kesinti sırasında son veri zamanıyla birlikte stale etiketi görünür. Panel içi demo veri seçeneği varsayılan olarak kapalıdır.
 
+## Implemented Bonus Features & Architecture Highlights
+
+| Bonus / Architecture Area | Implementation & Engineering Value |
+| :--- | :--- |
+| **Custom Data Source + Custom Panel Synergy** | End-to-end integration between a bespoke WebSocket data source (`ozgur-mobility-datasource`) and custom visualization panels under the unified **Istanbul Smart Parking & Urban Mobility** dashboard. |
+| **Real-Time Streaming, Backfill & Resilience** | Live streaming over `ws://127.0.0.1:8080/v1/stream` with historical backfill, explicit `stale` / connection-status awareness, and automatic reconnection handling. |
+| **Client-Side AI Forecasting & Walk-Forward Benchmark** | Interactive prediction horizons, model comparison/benchmarking, and live occupancy forecasting paired with cruising/emission insights. |
+| **Sustainability & CO₂ Estimation Model** | Transparent parking-search cruising and CO₂ emission calculations with documented assumptions and configurable operational thresholds. |
+| **Automated Verification & Provisioning** | Comprehensive test coverage across server, data source, and browser verification flows alongside reproducible Docker Compose provisioning (`datasources` & `dashboards`). |
+
 ## Kurulum ve çalıştırma
 
 Node.js 24.5 veya üzeri, npm 11 ve Docker Compose gerekir. Dört paketi depodaki lockfile’larla kurmak ve production çıktılarını almak için repo kökünde çalıştırın.
