@@ -1,0 +1,10 @@
+connected: server clients / liveSubscriptions        1 / 2
+panel text mentions "Connected to Live Data Source"  true
+panel text mentions built-in / fallback stream       false
+loading indicators visible                           0
+after stop: "Built-in Live Stream" (fallback) shown  false
+after stop: page mentions stale/connection lost      true
+after restart: liveSubscriptions / recovery ms       2 / 1524
+after recovery: "Connected to Live Data Source"      true
+after closing the browser: clients / liveSubscriptions 0 / 0
+server events                                        {"server_started":2,"client_connected":2,"subscription_created":4,"shutdown_requested":2,"server_stopping":2,"client_disconnected":2,"server_stopped":2}
