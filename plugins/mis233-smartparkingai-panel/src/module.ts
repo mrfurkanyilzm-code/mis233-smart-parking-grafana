@@ -60,7 +60,7 @@ export const plugin = new PanelPlugin<SmartParkingOptions>(SimplePanel).setPanel
     })
     .addBooleanSwitch({
       path: 'showBenchmarkTable',
-      name: 'Show Live Walk-Forward ML Benchmark',
+      name: 'Show Walk-Forward Model Errors',
       defaultValue: true,
     })
     .addBooleanSwitch({

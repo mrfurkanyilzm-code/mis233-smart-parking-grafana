@@ -3,17 +3,28 @@
     "list": []
   },
   "editable": true,
+  "description": "Boğaziçi University MIS 233 final project. Simulated Istanbul parking occupancy, forecasts and estimated cruising CO₂ savings.",
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
   "id": null,
   "links": [],
   "panels": [
     {
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "id": 3,
+      "options": {
+        "mode": "markdown",
+        "content": "**Simulated data** · The stream contains synthetic parking and air-quality observations (`simulated` provenance). Forecasts and CO₂ savings are scenario estimates.\n\n**Muhammet Furkan Yılmaz** — Grafana dashboard, AI forecasting and KPI panels. **Özgür Keş** — Urban Mobility data source, WebSocket server and simulation."
+      },
+      "title": "About this dashboard",
+      "type": "text"
+    },
+    {
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 0
+        "y": 4
       },
       "id": 1,
       "datasource": {
@@ -34,15 +45,16 @@
           "metric": "all"
         }
       ],
-      "title": "City-Wide Smart Parking Sustainability KPIs",
+      "title": "Parking & Sustainability KPIs",
+      "description": "Facility-level occupancy and PM2.5 from the simulator. Illustrative fleet CO₂ savings use the difference between mean and minimum cruising time, 132 g CO₂ per vehicle-minute and the configured vehicles per hour.",
       "type": "mis233-smartparking-kpi-panel"
     },
     {
       "gridPos": {
-        "h": 19,
+        "h": 25,
         "w": 24,
         "x": 0,
-        "y": 8
+        "y": 12
       },
       "id": 2,
       "datasource": {
@@ -64,18 +76,14 @@
           "metric": "all"
         }
       ],
-      "title": "AI Parking Occupancy Forecasting & Cruising Emission Forecaster",
+      "title": "Occupancy Forecast & Eco-Routing",
+      "description": "Occupancy forecasts use five-minute samples. Potential CO₂ savings use the positive cruising-time difference and an illustrative factor of 132 g CO₂ per vehicle-minute.",
       "type": "mis233-smartparkingai-panel"
     }
   ],
   "refresh": "",
   "schemaVersion": 39,
-  "tags": [
-    "mis233",
-    "smart-parking",
-    "ai",
-    "sustainability"
-  ],
+  "tags": ["mis233", "smart-parking", "ai", "sustainability"],
   "templating": {
     "list": []
   },
@@ -85,7 +93,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Istanbul Smart Parking AI & Sustainability Command Center",
+  "title": "Istanbul Smart Parking & Urban Mobility",
   "uid": "mis233-smart-parking-ai",
   "version": 2
 }
