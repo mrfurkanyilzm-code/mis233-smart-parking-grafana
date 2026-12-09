@@ -18,16 +18,16 @@ export interface ParkingRecord {
   district: string;
   lotName: string;
   occupancyRate: number;
-  trafficDensity: number;
-  pm25: number;
-  cruisingMinutes: number;
+  trafficDensity: number | null;
+  pm25: number | null;
+  cruisingMinutes: number | null;
 }
 
 export interface ModelMetrics {
   modelName: string;
-  mae: number;
-  rmse: number;
-  mape: number;
+  mae: number | null;
+  rmse: number | null;
+  mape: number | null;
   weight: number;
 }
 
@@ -46,13 +46,13 @@ export interface LotAnalysis {
   lotName: string;
   latest: ParkingRecord;
   history: ParkingRecord[];
+  trainingSamples: number;
   forecasts: ForecastPoint[];
   predictedEndOccupancy: number;
   trendDelta: number;
   metrics: {
     holtWinters: ModelMetrics;
     ridgeRegression: ModelMetrics;
-    ensemble: ModelMetrics;
   };
   status: 'optimal' | 'warning' | 'critical';
 }
@@ -66,6 +66,6 @@ export interface EcoRoutingRecommendation {
   targetPredictedOcc: number;
   savedCruisingMinutes: number;
   savedCo2Grams: number;
-  pm25ExposureLevel: 'Low' | 'Moderate' | 'High';
+  pm25ExposureLevel: 'Low' | 'Moderate' | 'High' | 'Unknown';
   message: string;
 }

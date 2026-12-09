@@ -46,7 +46,7 @@ describe('Smart Parking Client-Side AI Engine', () => {
     expect(analyses.length).toBe(4);
     const eco = buildEcoRecommendation(analyses, analyses[0]);
     expect(eco.savedCo2Grams).toBeGreaterThan(0);
-    expect(eco.message).toContain('CO₂');
+    expect(eco.savedCo2Grams).toBe(Math.round(eco.savedCruisingMinutes * 132));
   });
 
   test('extractParkingRecords waits by default and uses fallback records only when demo mode is enabled', () => {
@@ -103,7 +103,7 @@ describe('Smart Parking Client-Side AI Engine', () => {
 
     expect(recommendation.savedCruisingMinutes).toBe(0);
     expect(recommendation.savedCo2Grams).toBe(0);
-    expect(recommendation.message).toContain('no diversion');
+    expect(recommendation.message).toContain('No diversion');
     expect(recommendation.message).not.toContain('132 g/min');
   });
 
@@ -116,10 +116,37 @@ describe('Smart Parking Client-Side AI Engine', () => {
         { name: 'occupancy_rate', type: FieldType.number, values: [45] },
       ],
     });
-    frame.meta = { custom: { connection: { stale: true, lastUpdate } } };
+    frame.meta = {
+      custom: {
+        provenance: 'simulated',
+        query: { mode: 'live' },
+        connection: { stale: true, lastObservationTime: lastUpdate },
+      },
+    };
 
     const result = extractParkingRecords([frame]);
     expect(result.isStale).toBe(true);
     expect(result.lastUpdateMs).toBe(lastUpdate);
+    expect(result.provenance).toBe('simulated');
+    expect(result.mode).toBe('live');
+    expect(result.records[0].cruisingMinutes).toBeNull();
+    const [lot] = analyzeParkingLots(result.records, 30, 75, 90);
+    expect(buildEcoRecommendation([lot], lot).message).toContain('Cruising-time data unavailable');
+    expect(lot.metrics.ridgeRegression.rmse).toBeNull();
+  });
+
+  test('trains on five-minute slots and uses the selected model for cards and thresholds', () => {
+    const base = generateFallbackRecords(1700000000000)[0];
+    const records = Array.from({ length: 181 }, (_, i) => ({
+      ...base,
+      time: base.time + i * 5000,
+      occupancyRate: 60 + i / 10,
+    }));
+    const [lot] = analyzeParkingLots(records, 30, 70, 80, 'holt-winters');
+    expect(lot.trainingSamples).toBe(4);
+    expect(lot.history.map((point) => point.occupancyRate)).toEqual([60, 66, 72, 78]);
+    expect(lot.forecasts[0].timestamp - lot.latest.time).toBe(300_000);
+    expect(lot.predictedEndOccupancy).toBe(lot.forecasts[5].holtWinters);
+    expect(lot.status).toBe('critical');
   });
 });

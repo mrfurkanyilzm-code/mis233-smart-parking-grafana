@@ -13,3 +13,5 @@ services:
     volumes:
       - ./plugins:/var/lib/grafana/plugins
       - ./provisioning:/etc/grafana/provisioning
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

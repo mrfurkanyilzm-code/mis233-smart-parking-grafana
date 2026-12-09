@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AIModelMode, ForecastPoint, ParkingRecord } from '../types';
+import { forecastValue } from '../utils/aiEngine';
 
 interface ForecastChartProps {
   history: ParkingRecord[];
@@ -35,42 +36,30 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
   const innerW = chartWidth - padLeft - padRight;
   const innerH = chartHeight - padTop - padBottom;
 
-  const totalPoints = history.length + forecasts.length;
-  const getX = (idx: number): number => {
-    if (totalPoints <= 1) {
-      return padLeft;
-    }
-    return padLeft + (idx / (totalPoints - 1)) * innerW;
-  };
+  const anchorTime = history[history.length - 1]?.time ?? forecasts[0]?.timestamp ?? 0;
+  const startTime = history[0]?.time ?? anchorTime;
+  const endTime = forecasts[forecasts.length - 1]?.timestamp ?? anchorTime;
+  const getX = (timestamp: number): number =>
+    padLeft + ((timestamp - startTime) / Math.max(1, endTime - startTime)) * innerW;
   const getY = (val: number): number => {
     const clamped = Math.max(0, Math.min(100, val));
     return padTop + innerH - (clamped / 100) * innerH;
   };
 
-  const getForecastValue = (fp: ForecastPoint): number => {
-    if (modelMode === 'holt-winters') {
-      return fp.holtWinters;
-    }
-    if (modelMode === 'ridge-regression') {
-      return fp.ridgeRegression;
-    }
-    return fp.ensemble;
-  };
-
   const historyPath = history
-    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(pt.occupancyRate).toFixed(1)}`)
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${getX(pt.time).toFixed(1)} ${getY(pt.occupancyRate).toFixed(1)}`)
     .join(' ');
 
   const lastHistIdx = Math.max(0, history.length - 1);
   const lastHistVal = history[lastHistIdx]?.occupancyRate ?? 50;
 
   const forecastPointsWithAnchor = [
-    { x: getX(lastHistIdx), y: getY(lastHistVal), upper: getY(lastHistVal), lower: getY(lastHistVal) },
-    ...forecasts.map((fp, idx) => {
-      const x = getX(history.length + idx);
+    { x: getX(anchorTime), y: getY(lastHistVal), upper: getY(lastHistVal), lower: getY(lastHistVal) },
+    ...forecasts.map((fp) => {
+      const x = getX(fp.timestamp);
       return {
         x,
-        y: getY(getForecastValue(fp)),
+        y: getY(forecastValue(fp, modelMode)),
         upper: getY(fp.upperBound),
         lower: getY(fp.lowerBound),
       };
@@ -82,39 +71,40 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
     .join(' ');
 
   const confidenceAreaPath =
-    forecastPointsWithAnchor.length > 1
+    modelMode === 'ensemble' && forecastPointsWithAnchor.length > 1
       ? [
-          ...forecastPointsWithAnchor.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.upper.toFixed(1)}`),
-          ...[...forecastPointsWithAnchor]
-            .reverse()
-            .map((pt) => `L ${pt.x.toFixed(1)} ${pt.lower.toFixed(1)}`),
+          ...forecastPointsWithAnchor.map(
+            (pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.upper.toFixed(1)}`
+          ),
+          ...[...forecastPointsWithAnchor].reverse().map((pt) => `L ${pt.x.toFixed(1)} ${pt.lower.toFixed(1)}`),
           'Z',
         ].join(' ')
       : '';
 
-  const splitX = getX(lastHistIdx);
+  const splitX = getX(anchorTime);
 
   const allNodes = [
     ...history.map((h, idx) => ({
       idx,
-      x: getX(idx),
+      x: getX(h.time),
       y: getY(h.occupancyRate),
-      label: new Date(h.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      label: new Date(h.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
       value: h.occupancyRate,
       isForecast: false,
-      detail: `Traffic: ${h.trafficDensity}% | PM2.5: ${h.pm25}`,
+      detail: `Traffic: ${h.trafficDensity ?? 'N/A'} | PM2.5: ${h.pm25 ?? 'N/A'}`,
     })),
     ...forecasts.map((f, idx) => {
       const globalIdx = history.length + idx;
-      const val = getForecastValue(f);
+      const val = forecastValue(f, modelMode);
+      const band = modelMode === 'ensemble' ? ` | Indicative band: ${f.lowerBound}–${f.upperBound}%` : '';
       return {
         idx: globalIdx,
-        x: getX(globalIdx),
+        x: getX(f.timestamp),
         y: getY(val),
-        label: `+${f.stepMinutes}m AI`,
+        label: `+${f.stepMinutes} min`,
         value: val,
         isForecast: true,
-        detail: `HW: ${f.holtWinters}% | Ridge: ${f.ridgeRegression}% | 95% CI: [${f.lowerBound}-${f.upperBound}%]`,
+        detail: `Holt-Winters: ${f.holtWinters}% | Ridge: ${f.ridgeRegression}%${band}`,
       };
     }),
   ];
@@ -123,7 +113,13 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
 
   return (
     <div style={{ position: 'relative', width: '100%', userSelect: 'none' }}>
-      <svg width="100%" height={chartHeight} viewBox={`0 0 ${chartWidth} ${chartHeight}`}>
+      <svg
+        role="img"
+        aria-label="Occupancy forecast chart"
+        width="100%"
+        height={chartHeight}
+        viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+      >
         {[0, 25, 50, 75, 100].map((tick) => (
           <g key={tick}>
             <line
@@ -202,10 +198,18 @@ export const ForecastChart: React.FC<ForecastChartProps> = ({
 
         {allNodes.length > 0 && (
           <>
-            <text x={padLeft} y={chartHeight - 6} fontSize="10" fill="#8e99a4">
-              {allNodes[0].label}
-            </text>
-            <text x={splitX} y={chartHeight - 6} fontSize="10" fill="#cbd5e1" textAnchor="middle">
+            {history.length > 1 && splitX - padLeft > 48 && (
+              <text x={padLeft} y={chartHeight - 6} fontSize="10" fill="#8e99a4">
+                {allNodes[0].label}
+              </text>
+            )}
+            <text
+              x={splitX}
+              y={chartHeight - 6}
+              fontSize="10"
+              fill="#cbd5e1"
+              textAnchor={history.length === 1 ? 'start' : 'middle'}
+            >
               {anchorLabel}
             </text>
             <text x={chartWidth - padRight} y={chartHeight - 6} fontSize="10" fill={accentColor} textAnchor="end">
