@@ -55,6 +55,8 @@ export interface ServerStats {
   clients: number;
   liveSubscriptions: number;
   droppedMessages: number;
+  /** Connections closed because the client did not read its data (maxBufferedBytes). */
+  overloadDisconnects: number;
   worldListeners: number;
   clockRunning: boolean;
   heartbeatRunning: boolean;
@@ -86,9 +88,16 @@ interface ClientSession {
   isAlive: boolean;
   dropped: number;
   lastRateLimitNoticeAt: number;
+  /** Set once the connection is being closed for exceeding maxBufferedBytes. */
+  overloadTimer: NodeJS.Timeout | null;
 }
 
 const RATE_LIMIT_NOTICE_INTERVAL_MS = 1000;
+/**
+ * A client that does not read cannot receive a close frame either, so an overloaded connection is
+ * terminated (its buffers released) if the close handshake has not finished after this delay.
+ */
+const OVERLOAD_TERMINATE_MS = 1000;
 
 export function createMobilityServer(config: ServerConfig, deps: ServerDependencies): MobilityServer {
   const { logger } = deps;
@@ -97,6 +106,7 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
   let state: ServerState = 'idle';
   let startedAt = 0;
   let droppedMessages = 0;
+  let overloadDisconnects = 0;
   const sessions = new Set<ClientSession>();
 
   let world: SimulationWorld | null = null;
@@ -283,6 +293,7 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
       clients: sessions.size,
       liveSubscriptions,
       droppedMessages,
+      overloadDisconnects,
       worldListeners: world?.listenerCount ?? 0,
       clockRunning: clock?.running ?? false,
       heartbeatRunning: heartbeat !== null,
@@ -335,6 +346,7 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
       clients: current.clients,
       liveSubscriptions: current.liveSubscriptions,
       droppedMessages: current.droppedMessages,
+      overloadDisconnects: current.overloadDisconnects,
       simulation: {
         seed: config.seed,
         currentTime: world?.currentTime ?? null,
@@ -408,6 +420,7 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
       isAlive: true,
       dropped: 0,
       lastRateLimitNoticeAt: 0,
+      overloadTimer: null,
     };
     sessions.add(session);
     logger.info('client_connected', {
@@ -423,6 +436,10 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
     ws.on('message', (data, isBinary) => handleMessage(session, data, isBinary));
     ws.on('error', (error) => logger.warn('client_socket_error', { clientId: session.id, error }));
     ws.on('close', (code, reason) => {
+      if (session.overloadTimer !== null) {
+        clearTimeout(session.overloadTimer);
+        session.overloadTimer = null;
+      }
       const subscriptions = session.subscriptions.size;
       session.subscriptions.clear();
       sessions.delete(session);
@@ -664,11 +681,22 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
     send(session, payload, false);
   }
 
-  /** Sends text unless the socket is closed; droppable live updates are skipped under backpressure. */
+  /**
+   * Sends text unless the socket is closed. Droppable live updates are skipped under backpressure;
+   * any other message that would take the client's unsent data above maxBufferedBytes closes the
+   * connection instead, so memory per client stays bounded and replies are never silently cut.
+   */
   function sendRaw(session: ClientSession, text: string, droppable: boolean): void {
     const { ws } = session;
     if (ws.readyState !== ws.OPEN) {
       return;
+    }
+    if (!droppable) {
+      const pendingBytes = Buffer.byteLength(text);
+      if (ws.bufferedAmount + pendingBytes > config.maxBufferedBytes) {
+        disconnectOverloaded(session, pendingBytes);
+        return;
+      }
     }
     if (droppable && ws.bufferedAmount > config.backpressureBytes) {
       session.dropped++;
@@ -683,6 +711,24 @@ export function createMobilityServer(config: ServerConfig, deps: ServerDependenc
     } catch (error) {
       logger.warn('send_failed', { clientId: session.id, error });
     }
+  }
+
+  /** Closes a connection whose client does not read its data; terminates it if the close stalls. */
+  function disconnectOverloaded(session: ClientSession, pendingBytes: number): void {
+    const { ws } = session;
+    overloadDisconnects++;
+    logger.warn('client_overloaded', {
+      clientId: session.id,
+      bufferedBytes: ws.bufferedAmount,
+      pendingBytes,
+      limitBytes: config.maxBufferedBytes,
+    });
+    session.subscriptions.clear();
+    ws.close(CLOSE_CODES.policyViolation, 'Client is not reading; too much unsent data');
+    session.overloadTimer = setTimeout(() => {
+      session.overloadTimer = null;
+      ws.terminate();
+    }, OVERLOAD_TERMINATE_MS);
   }
 
   return { start, stop, stats };

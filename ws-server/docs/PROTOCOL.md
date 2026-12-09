@@ -39,7 +39,9 @@ accepted by default.
 - Client messages are parsed strictly: unknown types or unknown fields → `BAD_MESSAGE`.
 - Maximum client message size: 16 KiB. Larger frames close the connection with code `1009`.
 - Rate limit: bursts of up to 20 messages, then 5 messages/s sustained. Excess messages are
-  dropped, and a `RATE_LIMITED` error is sent at most once per second.
+  dropped, and a `RATE_LIMITED` error is sent at most once per second. The error carries no
+  `subscriptionId`, so a client cannot tell which `subscribe` was dropped: clients should pace their
+  messages below this limit and treat a `subscribe` that gets no answer as lost (see §5).
 - **Observation objects contain exactly the seven contract fields** (`time`, `district`,
   `lot_name`, `occupancy_rate`, `traffic_density`, `pm25`, `cruising_minutes`). Connection
   metadata, provenance and errors are only ever carried in the envelope.
@@ -139,7 +141,8 @@ A client should verify `protocol === "urban-mobility.v1"` before subscribing.
   observation per facility in the selected districts.
 - `time` is the simulation tick timestamp (whole seconds). It is not the send time.
 - Under backpressure (more than 1 MiB of unsent data to this client), live updates are skipped
-  rather than queued without limit. History, acknowledgements and errors are never skipped.
+  rather than queued without limit. History, acknowledgements and errors are never skipped or
+  shortened; instead, a client whose unsent data would exceed 48 MiB is disconnected (§5).
 
 ### `unsubscribed`
 
@@ -179,6 +182,7 @@ Errors never close the connection. Only the conditions in §5 do.
 |---|---|
 | Heartbeat | The server sends a WebSocket ping every 30 s. A client that has not answered the previous ping is terminated (close `1006` on the client). Browsers answer pings automatically. |
 | Message > 16 KiB | Connection closed with `1009` |
+| Client does not read its data | A message that is never skipped (history, snapshot, acknowledgement, error) and would take this client's unsent data above 48 MiB (`maxBufferedBytes`) is not sent. The connection is closed with `1008` ("Client is not reading; too much unsent data") and terminated 1 s later if the close handshake has not finished, which releases its buffers (a client that is not reading never sees the close frame; it observes `1006`). Its subscriptions are removed. 48 MiB is above the largest legitimate burst: 20 maximum-size history replies (10 000 rows, about 1.7 MB each) |
 | Server shutdown (SIGINT/SIGTERM) | Every client receives close `1001` ("Server shutting down"). Clients that do not close within 3 s are terminated. |
 | Client disconnect | All of its subscriptions are removed immediately |
 
@@ -186,13 +190,21 @@ Clients should reconnect with exponential backoff and jitter, then re-send their
 messages. Duplicate rows between a history back-fill and live data must be removed using the
 composite key `(time, district, lot_name)`, never the timestamp alone.
 
+**Acknowledgements.** An accepted `subscribe` is answered with `subscribed` (and, if requested,
+`history`); a rejected one with an `error` carrying its id. A `subscribe` dropped by the rate limit
+gets no answer at all. Re-sending it with the same id is safe: a live subscription the server
+already holds is answered with `DUPLICATE_SUBSCRIPTION` and stays active (the Grafana plugin treats
+that answer as an acknowledgement), and a repeated snapshot only returns its history again, whose
+rows the composite key de-duplicates.
+
 **Server restarts.** A restarted server builds a new simulated world (back-filled from
 `now − HISTORY_MINUTES`), so values for timestamps that a client already holds may differ from
 the previous run. The Grafana plugin keeps the first copy of every key, so rows already shown never
 change, and asks only for the gap since its newest row.
 
 **Health endpoint fields.** Besides status and versions, `/healthz` reports `clients`,
-`liveSubscriptions`, `droppedMessages` (live updates skipped because of backpressure), the history
+`liveSubscriptions`, `droppedMessages` (live updates skipped because of backpressure),
+`overloadDisconnects` (connections closed because the client did not read its data), the history
 window and `memory` (`rssBytes`, `heapUsedBytes`, `heapTotalBytes`) for long-running observation.
 
 ## 6. Time model (summary)
