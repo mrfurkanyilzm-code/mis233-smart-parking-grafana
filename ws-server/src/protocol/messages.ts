@@ -147,7 +147,7 @@ export type ServerMessage =
 export const CLOSE_CODES = Object.freeze({
   /** Server shutting down. */
   goingAway: 1001,
-  /** Protocol violation (e.g. too many invalid messages). */
+  /** Policy violation (e.g. a client that does not read its data; see maxBufferedBytes). */
   policyViolation: 1008,
   /** Message larger than maxPayloadBytes (sent by the ws library). */
   messageTooBig: 1009,

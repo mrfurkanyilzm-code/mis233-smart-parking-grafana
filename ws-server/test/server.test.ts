@@ -415,6 +415,7 @@ describe('graceful shutdown', () => {
       clients: 0,
       liveSubscriptions: 0,
       droppedMessages: 0,
+      overloadDisconnects: 0,
       worldListeners: 0,
       clockRunning: false,
       heartbeatRunning: false,

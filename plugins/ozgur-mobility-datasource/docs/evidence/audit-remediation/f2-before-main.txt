@@ -1,0 +1,17 @@
+FAIL src/rateLimit.realServer.test.ts (15.596 s)
+  ● F2: no query waits in Loading indefinitely (real ws-server) › 25 simultaneous snapshot queries on one connection all complete (paced below the rate limit)
+    Timed out waiting for all 25 queries finished
+      192 |     }
+      193 |     if (Date.now() > deadline) {
+    > 194 |       throw new Error(`Timed out waiting for ${label}`);
+          |             ^
+      195 |     }
+      196 |     await delay(20);
+      197 |   }
+      at eventually (src/test-utils/fakeServer.ts:194:13)
+      at Object.<anonymous> (src/rateLimit.realServer.test.ts:83:5)
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 skipped, 5 total
+Snapshots:   0 total
+Time:        15.675 s, estimated 16 s
+Ran all test suites matching src/rateLimit.realServer.test.ts with tests matching "25 simultaneous snapshot".

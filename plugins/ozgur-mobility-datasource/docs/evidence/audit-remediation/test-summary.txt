@@ -1,0 +1,17 @@
+ws-server
+ℹ tests 145
+ℹ suites 32
+ℹ pass 145
+ℹ fail 0
+ℹ duration_ms 12544.718791
+ℹ all files        |  98.25 |    92.29 |   96.08 | 
+contract:check
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+
+plugin Jest
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                           
+All files                   |   95.32 |    88.17 |   97.23 |   95.86 |                                                             
+Test Suites: 14 passed, 14 total
+Tests:       184 passed, 184 total

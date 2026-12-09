@@ -1,0 +1,30 @@
+# Slow-client memory diagnostic (5 snapshot requests/s, default config, client stops reading)
+
+## Before: main 3b6fdbc
+t=0 rss/heap MB 79/11
+t=10s clients=1 rss/heap MB 132/54 sent=49
+t=20s clients=1 rss/heap MB 180/100 sent=99
+t=30s clients=1 rss/heap MB 229/148 sent=149
+t=40s clients=1 rss/heap MB 278/197 sent=199
+t=50s clients=1 rss/heap MB 329/243 sent=248
+{"time":"2026-12-09T11:55:19.466Z","level":"warn","event":"heartbeat_timeout","clientId":"4281a775"}
+t=60s clients=0 rss/heap MB 378/291 sent=298
+server dropped the client at ~ 60 s
+t=70s clients=0 rss/heap MB 79/9 sent=300
+t=80s clients=0 rss/heap MB 79/9 sent=300
+
+## After: ozgur/final-audit-remediation
+t=0 rss/heap MB 80/12
+t=10s clients=1 rss/heap MB 133/54 sent=49
+t=20s clients=1 rss/heap MB 181/101 sent=99
+{"time":"2026-12-09T11:52:05.358Z","level":"warn","event":"client_overloaded","clientId":"f191bb44","bufferedBytes":50248300,"pendingBytes":496145,"limitBytes":50331648}
+t=30s clients=0 rss/heap MB 77/8 sent=116
+t=40s clients=0 rss/heap MB 78/8 sent=116
+t=50s clients=0 rss/heap MB 78/9 sent=116
+t=60s clients=0 rss/heap MB 78/9 sent=116
+t=70s clients=0 rss/heap MB 78/9 sent=116
+t=80s clients=0 rss/heap MB 78/9 sent=116
+
+## Legitimate bursts are still delivered (reading client, 20 maximum-size snapshot requests at once)
+history=360min burst=20: received 20/20 (9.6 MB) open=true overload=0 in 89 ms
+history=1440min burst=20: received 20/20 (33.1 MB) open=true overload=0 in 270 ms

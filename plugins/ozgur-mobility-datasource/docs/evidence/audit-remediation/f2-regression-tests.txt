@@ -1,0 +1,17 @@
+14/14 passed
+src/transport/subscribeAck.test.ts
+  ✓ subscription acknowledgement › does not re-send a subscribe that is acknowledged before the timeout (1134 ms)
+  ✓ subscription acknowledgement › re-sends an unacknowledged subscribe (same id) and recovers when the retry is answered (318 ms)
+  ✓ subscription acknowledgement › fails the query after the last attempt instead of waiting forever, and keeps other queries working (1927 ms)
+  ✓ subscription acknowledgement › clears the acknowledgement timer when the query is cancelled before the timeout (824 ms)
+  ✓ subscription acknowledgement › a connection lost while waiting for an acknowledgement re-subscribes once after reconnecting (1031 ms)
+  ✓ subscription acknowledgement › treats DUPLICATE_SUBSCRIPTION for a re-sent subscribe as acknowledged (no duplicate subscription, no error) (817 ms)
+  ✓ paced sending › never sends more subscribes at once than the send budget and delivers every query (516 ms)
+  ✓ paced sending › withdraws a queued subscribe when its query is replaced before it was sent (528 ms)
+  ✓ DataSource: an unacknowledged query ends with LoadingState.Error › reports the failure as a query error and completes (424 ms)
+src/rateLimit.realServer.test.ts
+  ✓ F2: no query waits in Loading indefinitely (real ws-server) › 25 simultaneous snapshot queries on one connection all complete (paced below the rate limit) (2281 ms)
+  ✓ F2: no query waits in Loading indefinitely (real ws-server) › when the server does drop subscribes (client budget above the limit), every query still ends in bounded time (1028 ms)
+  ✓ F2: no query waits in Loading indefinitely (real ws-server) › retry exhaustion under a sustained overload reports errors instead of Loading (821 ms)
+  ✓ F2: no query waits in Loading indefinitely (real ws-server) › rapid query replacement: the final query streams and no subscription is left on the server (4015 ms)
+  ✓ F2: no query waits in Loading indefinitely (real ws-server) › a very short acknowledgement timeout (spurious re-sends) never duplicates a live subscription (1530 ms)

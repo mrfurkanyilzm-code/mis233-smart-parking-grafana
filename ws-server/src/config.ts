@@ -38,6 +38,11 @@ export interface ServerConfig {
   rateLimit: { capacity: number; refillPerSecond: number };
   /** Outgoing buffer size above which live updates to a slow client are skipped. */
   backpressureBytes: number;
+  /**
+   * Hard limit for one client's unsent data. A message that is never skipped (history, snapshot,
+   * acknowledgements) and would take the buffer above this limit closes the connection instead.
+   */
+  maxBufferedBytes: number;
   /** Time allowed for clients to close during shutdown before they are terminated. */
   shutdownTimeoutMs: number;
   logLevel: LogLevel;
@@ -61,6 +66,9 @@ export const DEFAULT_CONFIG: Readonly<ServerConfig> = Object.freeze({
   heartbeatIntervalMs: 30_000,
   rateLimit: Object.freeze({ capacity: 20, refillPerSecond: 5 }),
   backpressureBytes: 1024 * 1024,
+  // Above the largest legitimate burst: a full rate-limit burst (20 messages) of maximum-size history
+  // replies (10 000 rows ≈ 1.7 MB each) is about 35 MB.
+  maxBufferedBytes: 48 * 1024 * 1024,
   shutdownTimeoutMs: 3_000,
   logLevel: 'info',
 });
