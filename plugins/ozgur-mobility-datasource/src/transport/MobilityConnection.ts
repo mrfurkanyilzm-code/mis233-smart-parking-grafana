@@ -6,6 +6,11 @@
  *   last stream ends, so changing a query does not cause a reconnect storm.
  * - Unexpected disconnects are retried with exponential backoff + jitter. Active subscriptions are
  *   re-sent after reconnecting and asked for a history range that fills the gap.
+ * - Subscribe and unsubscribe messages are paced by a client-side send budget that stays below the
+ *   server's message rate limit, so the server does not drop them.
+ * - Every subscribe must be acknowledged within ackTimeoutMs. An unacknowledged subscribe is re-sent
+ *   (same id) up to maxSubscribeAttempts times on the same socket; after that the query receives a
+ *   'failed' event, so no query waits for an answer indefinitely.
  * - All timers, socket handlers and subscriptions are released on teardown.
  */
 import { BehaviorSubject, Observable, type Subscriber } from 'rxjs';
@@ -49,7 +54,9 @@ export type StreamEvent =
       available: { fromMs: number | null; toMs: number | null };
     }
   | { type: 'observations'; observations: Observation[]; rejected: number }
-  | { type: 'server-error'; code: string; message: string };
+  | { type: 'server-error'; code: string; message: string }
+  /** The subscription was never acknowledged, even after retries. Terminal for the query. */
+  | { type: 'failed'; message: string };
 
 export interface StreamRequest {
   mode: 'live' | 'snapshot';
@@ -80,7 +87,26 @@ export interface ConnectionOptions extends ConnectionSettings {
   livenessIntervalMs?: number;
   /** Time allowed for the pong before the connection is considered dead. */
   pongTimeoutMs?: number;
+  /** Time allowed for the server to acknowledge a subscribe ('subscribed' or an error for its id). */
+  ackTimeoutMs?: number;
+  /** Subscribe messages sent for one query on one socket before the query fails (1 = no retry). */
+  maxSubscribeAttempts?: number;
+  /** Client-side budget for subscribe/unsubscribe messages (token bucket). */
+  sendBudget?: SendBudget;
 }
+
+export interface SendBudget {
+  /** Messages that may be sent at once. */
+  capacity: number;
+  /** Messages added to the budget per second. */
+  refillPerSecond: number;
+}
+
+/**
+ * Kept below the server's documented limit (bursts of 20, then 5 messages/s; ws-server
+ * docs/PROTOCOL.md), leaving room for the occasional liveness ping, which bypasses the budget.
+ */
+export const DEFAULT_SEND_BUDGET: Readonly<SendBudget> = Object.freeze({ capacity: 16, refillPerSecond: 4 });
 
 interface ActiveStream {
   id: string;
@@ -90,7 +116,15 @@ interface ActiveStream {
   everSubscribed: boolean;
   /** True when a subscribe was sent on the current socket. */
   sentOnCurrentSocket: boolean;
+  /** Subscribe messages sent on the current socket. */
+  attempts: number;
+  /** True once a subscribe for this id was re-sent on the current socket. */
+  retried: boolean;
+  /** Pending while a sent subscribe waits for its acknowledgement. */
+  ackTimer: ReturnType<typeof setTimeout> | null;
 }
+
+type OutboxItem = { kind: 'subscribe'; id: string } | { kind: 'unsubscribe'; id: string };
 
 const OPEN = 1;
 
@@ -105,6 +139,11 @@ export class MobilityConnection {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private livenessTimer: ReturnType<typeof setInterval> | null = null;
+  private flushTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Subscribe/unsubscribe messages waiting for send budget on the current socket. */
+  private outbox: OutboxItem[] = [];
+  private tokens = 0;
+  private tokensUpdatedAt = 0;
   private lastMessageAt = 0;
   private pendingPing: { nonce: string; sentAt: number } | null = null;
   private disposed = false;
@@ -117,6 +156,9 @@ export class MobilityConnection {
       idleCloseMs: 10_000,
       livenessIntervalMs: 15_000,
       pongTimeoutMs: 5_000,
+      ackTimeoutMs: 5_000,
+      maxSubscribeAttempts: 3,
+      sendBudget: DEFAULT_SEND_BUDGET,
       ...options,
     };
     this.status$ = new BehaviorSubject<ConnectionStatus>({
@@ -156,8 +198,18 @@ export class MobilityConnection {
   /** True while any timer is pending (used by tests to verify cleanup). */
   get hasPendingTimers(): boolean {
     return (
-      this.connectTimer !== null || this.retryTimer !== null || this.idleTimer !== null || this.livenessTimer !== null
+      this.connectTimer !== null ||
+      this.retryTimer !== null ||
+      this.idleTimer !== null ||
+      this.livenessTimer !== null ||
+      this.flushTimer !== null ||
+      [...this.streams.values()].some((active) => active.ackTimer !== null)
     );
+  }
+
+  /** Subscribe/unsubscribe messages waiting for send budget (used by tests). */
+  get queuedMessages(): number {
+    return this.outbox.length;
   }
 
   stream(request: StreamRequest): Observable<StreamEvent> {
@@ -167,14 +219,23 @@ export class MobilityConnection {
         return undefined;
       }
       const id = `q${++this.streamCounter}`;
-      const active: ActiveStream = { id, request, subscriber, everSubscribed: false, sentOnCurrentSocket: false };
+      const active: ActiveStream = {
+        id,
+        request,
+        subscriber,
+        everSubscribed: false,
+        sentOnCurrentSocket: false,
+        attempts: 0,
+        retried: false,
+        ackTimer: null,
+      };
       this.streams.set(id, active);
       this.clearIdleTimer();
       subscriber.next({ type: 'status', status: this.status });
 
       const state = this.status.state;
       if (state === 'connected') {
-        this.sendSubscribe(active);
+        this.enqueue({ kind: 'subscribe', id });
       } else if (state === 'idle' || state === 'failed') {
         // A new query after a permanent failure is an explicit retry.
         this.updateStatus({ attempt: 0, nextRetryAt: null });
@@ -191,6 +252,7 @@ export class MobilityConnection {
       return;
     }
     this.disposed = true;
+    this.resetSending();
     for (const active of [...this.streams.values()]) {
       active.subscriber.complete();
     }
@@ -209,8 +271,11 @@ export class MobilityConnection {
       return;
     }
     this.streams.delete(id);
+    this.clearAckTimer(active);
+    // A subscribe still waiting for send budget is simply withdrawn.
+    this.outbox = this.outbox.filter((item) => !(item.kind === 'subscribe' && item.id === id));
     if (active.request.mode === 'live' && active.sentOnCurrentSocket && this.isOpen()) {
-      this.send(unsubscribeMessage(id));
+      this.enqueue({ kind: 'unsubscribe', id });
     }
     if (this.streams.size === 0) {
       if (this.retryTimer !== null) {
@@ -226,6 +291,7 @@ export class MobilityConnection {
     const isResume = active.everSubscribed;
     active.everSubscribed = true;
     active.sentOnCurrentSocket = true;
+    active.attempts++;
     this.send(
       subscribeMessage({
         id: active.id,
@@ -235,6 +301,94 @@ export class MobilityConnection {
         history: active.request.history(isResume),
       })
     );
+    this.clearAckTimer(active);
+    active.ackTimer = setTimeout(() => this.handleAckTimeout(active), this.options.ackTimeoutMs);
+  }
+
+  /** The server did not answer a subscribe in time: re-send it, or fail the query after the last attempt. */
+  private handleAckTimeout(active: ActiveStream): void {
+    active.ackTimer = null;
+    if (this.streams.get(active.id) !== active || !this.isOpen()) {
+      return; // Cancelled, or the socket is gone (reconnecting re-subscribes every query).
+    }
+    if (active.attempts < this.options.maxSubscribeAttempts) {
+      // Re-sending the same id is safe: a subscribe the server dropped (rate limit) is unknown to it, and
+      // one it did process is answered with DUPLICATE_SUBSCRIPTION, which is treated as acknowledged.
+      active.retried = true;
+      this.enqueue({ kind: 'subscribe', id: active.id });
+      return;
+    }
+    const seconds = this.options.ackTimeoutMs / 1000;
+    const lastError = this.status.lastError === null ? '' : ` Last server message: ${this.status.lastError}`;
+    this.forward(active.id, {
+      type: 'failed',
+      message:
+        `The server did not acknowledge the query after ${active.attempts} attempt${active.attempts === 1 ? '' : 's'} ` +
+        `(${seconds}s each); it may be overloaded or limiting this connection. Refresh to try again.${lastError}`,
+    });
+  }
+
+  private clearAckTimer(active: ActiveStream): void {
+    if (active.ackTimer !== null) {
+      clearTimeout(active.ackTimer);
+      active.ackTimer = null;
+    }
+  }
+
+  // ---- Paced sending (stays below the server's message rate limit) ------------------------------
+
+  private enqueue(item: OutboxItem): void {
+    if (
+      item.kind === 'subscribe' &&
+      this.outbox.some((queued) => queued.kind === 'subscribe' && queued.id === item.id)
+    ) {
+      return; // At most one queued subscribe per query.
+    }
+    this.outbox.push(item);
+    this.flush();
+  }
+
+  private flush(): void {
+    if (!this.isOpen()) {
+      return;
+    }
+    const { capacity, refillPerSecond } = this.options.sendBudget;
+    const now = this.options.now();
+    this.tokens = Math.min(capacity, this.tokens + (Math.max(0, now - this.tokensUpdatedAt) * refillPerSecond) / 1000);
+    this.tokensUpdatedAt = now;
+
+    while (this.outbox.length > 0 && this.tokens >= 1) {
+      const item = this.outbox.shift()!;
+      if (item.kind === 'unsubscribe') {
+        this.tokens -= 1;
+        this.send(unsubscribeMessage(item.id));
+        continue;
+      }
+      const active = this.streams.get(item.id);
+      if (active !== undefined) {
+        this.tokens -= 1;
+        this.sendSubscribe(active);
+      }
+    }
+    if (this.outbox.length > 0 && this.flushTimer === null) {
+      const waitMs = Math.max(1, Math.ceil(((1 - this.tokens) * 1000) / refillPerSecond));
+      this.flushTimer = setTimeout(() => {
+        this.flushTimer = null;
+        this.flush();
+      }, waitMs);
+    }
+  }
+
+  /** Forgets queued messages and acknowledgement timers; they belong to the socket being dropped. */
+  private resetSending(): void {
+    this.outbox = [];
+    if (this.flushTimer !== null) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = null;
+    }
+    for (const active of this.streams.values()) {
+      this.clearAckTimer(active);
+    }
   }
 
   private scheduleIdleClose(): void {
@@ -244,6 +398,10 @@ export class MobilityConnection {
     }
     this.idleTimer = setTimeout(() => {
       this.idleTimer = null;
+      if (this.streams.size === 0 && this.outbox.length > 0) {
+        this.scheduleIdleClose(); // Let queued unsubscribes go out first.
+        return;
+      }
       if (this.streams.size === 0) {
         this.closeSocket(1000, 'Idle');
         this.updateStatus({ state: 'idle', nextRetryAt: null });
@@ -268,6 +426,8 @@ export class MobilityConnection {
     this.socket = socket;
     for (const active of this.streams.values()) {
       active.sentOnCurrentSocket = false;
+      active.attempts = 0;
+      active.retried = false;
     }
 
     this.connectTimer = setTimeout(() => {
@@ -320,11 +480,13 @@ export class MobilityConnection {
         }
         return;
       case 'subscribed':
+        this.acknowledge(message.subscriptionId);
         this.forward(message.subscriptionId, { type: 'subscribed' });
         return;
       case 'unsubscribed':
         return;
       case 'history':
+        this.acknowledge(message.subscriptionId);
         this.forward(message.subscriptionId, {
           type: 'history',
           observations: message.observations,
@@ -334,6 +496,7 @@ export class MobilityConnection {
         });
         return;
       case 'observations':
+        this.acknowledge(message.subscriptionId);
         this.forward(message.subscriptionId, {
           type: 'observations',
           observations: message.observations,
@@ -342,6 +505,11 @@ export class MobilityConnection {
         return;
       case 'error':
         if (message.subscriptionId !== undefined && this.streams.has(message.subscriptionId)) {
+          const active = this.streams.get(message.subscriptionId)!;
+          this.acknowledge(active.id);
+          if (message.code === 'DUPLICATE_SUBSCRIPTION' && active.retried) {
+            return; // A re-sent subscribe the server already had: the subscription exists and is working.
+          }
           this.forward(message.subscriptionId, { type: 'server-error', code: message.code, message: message.message });
         } else {
           this.updateStatus({ lastError: `${message.code}: ${message.message}` });
@@ -369,8 +537,11 @@ export class MobilityConnection {
       connectedAt: this.options.now(),
     });
     this.startLiveness();
+    // The server's rate limit is per connection, so a new socket starts with a full budget.
+    this.tokens = this.options.sendBudget.capacity;
+    this.tokensUpdatedAt = this.options.now();
     for (const active of this.streams.values()) {
-      this.sendSubscribe(active);
+      this.enqueue({ kind: 'subscribe', id: active.id });
     }
     if (this.streams.size === 0) {
       this.scheduleIdleClose();
@@ -455,6 +626,18 @@ export class MobilityConnection {
 
   // ---- Helpers ----------------------------------------------------------------------------------
 
+  /** Any answer for a subscription id proves the server has seen its subscribe. */
+  private acknowledge(id: string): void {
+    const active = this.streams.get(id);
+    if (active !== undefined) {
+      this.clearAckTimer(active);
+      if (this.outbox.length > 0) {
+        // A late acknowledgement makes a queued re-send unnecessary.
+        this.outbox = this.outbox.filter((item) => !(item.kind === 'subscribe' && item.id === id));
+      }
+    }
+  }
+
   private forward(id: string, event: StreamEvent): void {
     this.streams.get(id)?.subscriber.next(event);
   }
@@ -502,6 +685,7 @@ export class MobilityConnection {
     this.socket = null;
     this.clearConnectTimer();
     this.stopLiveness();
+    this.resetSending();
     if (socket !== null) {
       socket.onopen = null;
       socket.onmessage = null;

@@ -23,7 +23,10 @@ export interface DataSourceDependencies {
   createSocket?: (url: string) => SocketLike;
   now?: () => number;
   /** Connection timing overrides (tests only). */
-  timing?: Pick<ConnectionOptions, 'idleCloseMs' | 'livenessIntervalMs' | 'pongTimeoutMs'>;
+  timing?: Pick<
+    ConnectionOptions,
+    'idleCloseMs' | 'livenessIntervalMs' | 'pongTimeoutMs' | 'ackTimeoutMs' | 'maxSubscribeAttempts' | 'sendBudget'
+  >;
 }
 
 const GRAFANA_DEPENDENCIES: DataSourceDependencies = {};

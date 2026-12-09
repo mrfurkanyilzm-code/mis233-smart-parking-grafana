@@ -223,6 +223,9 @@ export function runMobilityQuery(context: RunQueryContext): Observable<DataQuery
             { refId: query.refId, message: `The server rejected the query (${event.code}): ${event.message}` },
           ]);
           return;
+        case 'failed':
+          finish(LoadingState.Error, [{ refId: query.refId, message: event.message }]);
+          return;
       }
     };
 
