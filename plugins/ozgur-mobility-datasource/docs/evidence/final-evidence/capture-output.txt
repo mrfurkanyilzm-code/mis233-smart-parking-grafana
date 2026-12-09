@@ -1,0 +1,16 @@
+01 attribution visible             true
+02 test result                     Connected to Urban Mobility server 0.1.0 (urban-mobility.v1, contract 1.0.0). 8 parking facilities in 4 districts; data provenance: simulate
+05 header fields                   true
+07 timeseries                      panel element
+04 badge                           Connected
+06 other districts in table        false,false,false
+08 badge / stopped at              Reconnecting / 2026-12-07T06:52:12.608Z
+08 warning text                    Stale data: connection lost; last update 2026-12-07 09:52:10; reconnecting (attempt 1, next try in 1s). The server is shutting down or restarting (Server shutti
+08 rows still visible              true
+09 reconnected after restart (s)   1.8
+09 badge after restart             Connected
+09 healthz                         {"status":"ok","service":"urban-mobility-ws-server","serverVersion":"0.1.0","protocol":"urban-mobility.v1","contractVersion":"1.0.0","provenance":"simulated","u
+03 test result                     Cannot connect to ws://127.0.0.1:8080/v1/stream. Check that the WebSocket server is running, the endpoint is correct and this Grafana origin is allowed (code 10
+10 light theme                     captured
+final healthz                      {"status":"ok","service":"urban-mobility-ws-server","serverVersion":"0.1.0","protocol":"urban-mobility.v1","contractVersion":"1.0.0","provenance":"simulated","u
+temp dashboard deleted             200

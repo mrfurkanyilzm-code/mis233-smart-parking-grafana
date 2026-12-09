@@ -44,6 +44,10 @@ curl -s http://127.0.0.1:8080/healthz
 
 Stop the server with **Ctrl + C** (sends SIGINT; clients receive close code 1001).
 
+**A separate service.** This server runs as its own Node.js process, independent of Grafana.
+`docker compose up -d` in the repository root starts only Grafana (<http://127.0.0.1:3000>); start
+this server in its own Terminal window and keep it open while Grafana is in use.
+
 During development, `npm run dev` runs the TypeScript sources directly (Node 24 type stripping)
 and restarts when files change.
 

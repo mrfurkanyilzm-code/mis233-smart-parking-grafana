@@ -1,12 +1,14 @@
 # Urban Mobility WebSocket Data Source for Grafana
 
 **Smart Parking & Urban Mobility Intelligence** · MIS 233 Advanced Web Development, Boğaziçi University,
-Fall 2026 · **Developed by Özgür Keş**
+Fall 2026 · **Developed by Özgür Keş**  
+**Team:** Özgür Keş (WebSocket server and this data source) · Muhammet Furkan Yılmaz (Smart Parking AI panel and City KPI panel)
 
 A custom Grafana data source plugin (`ozgur-mobility-datasource`) that streams parking occupancy,
 traffic density, PM2.5 concentration and parking search duration for four Istanbul analytical areas
 (Beşiktaş, Kadıköy, Levent, Şişli) over a real WebSocket connection. It feeds native Grafana panels and
-the **Smart Parking AI panel** by Muhammet Furkan Yılmaz through a fixed seven-field data contract.
+the **Smart Parking AI panel** and **City KPI panel** by Muhammet Furkan Yılmaz through a fixed
+seven-field data contract.
 
 > **Simulated data.** Every value comes from the documented simulation in
 > [`ws-server`](../../ws-server/docs/SIMULATION.md). No real municipal sensors are used. "Live" means
@@ -38,6 +40,7 @@ the **Smart Parking AI panel** by Muhammet Furkan Yılmaz through a fixed seven-
 | Urban Mobility WebSocket server   | [`ws-server/`](../../ws-server/README.md)          | Node.js 24, TypeScript, `ws`         | Özgür Keş              |
 | Urban Mobility data source plugin | `plugins/ozgur-mobility-datasource/` (this folder) | Grafana plugin SDK 13.2, React, RxJS | Özgür Keş              |
 | Smart Parking AI panel            | `plugins/mis233-smartparkingai-panel/`             | Grafana panel plugin                 | Muhammet Furkan Yılmaz |
+| City KPI panel                    | `plugins/mis233-smartparking-kpi-panel/`           | Grafana panel plugin                 | Muhammet Furkan Yılmaz |
 
 ## Architecture
 
@@ -82,7 +85,22 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · protocol:
 Run the commands from the repository root (`~/Projects/mis233-smart-parking-grafana`). Each block can
 be pasted into the macOS Terminal.
 
-### 1. Build the plugin
+> **Two separate services.** The system needs two programs running at the same time:
+>
+> | Service                          | How it runs                                | Address                         |
+> | -------------------------------- | ------------------------------------------ | ------------------------------- |
+> | Grafana (with the three plugins) | Docker container, `docker compose up -d`   | <http://127.0.0.1:3000>         |
+> | Urban Mobility WebSocket server  | Node.js process in a Terminal, `npm start` | `ws://127.0.0.1:8080/v1/stream` |
+>
+> `docker compose up -d` starts **only Grafana**; it does not start the WebSocket server. Start the
+> server separately (step 2) and keep its Terminal window open. The start order does not matter:
+> panels opened before the server is running reconnect by themselves once it is up.
+
+### 1. Build the plugin (only after changing its source)
+
+The production build in `dist/` is committed (team decision), so Grafana loads the plugin from a
+fresh clone without building. Build it only after changing the source, and commit the changed
+`dist/` files together with the source:
 
 ```bash
 cd plugins/ozgur-mobility-datasource
@@ -91,11 +109,9 @@ npm run build     # production build into dist/
 cd ../..
 ```
 
-`npm run dev` rebuilds on every file change during development.
-
-The production build in `dist/` is committed (team decision), so Grafana can load the plugin from a
-fresh clone without building. After changing the source, run `npm run build` again and commit the
-changed `dist/` files together with the source.
+`npm run dev` rebuilds on every file change during development. The build writes the current date
+into `dist/plugin.json` (`"updated"`), so a rebuild on another day changes that line even when the
+source is unchanged; there is no need to commit such a rebuild.
 
 ### 2. Start the WebSocket server
 
@@ -121,8 +137,13 @@ access and the default `admin`/`admin` login for local development, and mounts `
 `./provisioning`. Check the binding with `docker port mis233-grafana`; the expected output is
 `3000/tcp -> 127.0.0.1:3000`.
 
-Open <http://127.0.0.1:3000>. After rebuilding the plugin, reload the browser page. After changing
-`src/plugin.json`, restart Grafana with `docker restart mis233-grafana`.
+Open **<http://127.0.0.1:3000>** in the browser. This is the address used and verified in every test
+and screenshot of this project. If another address such as `http://localhost:3000` does not open in
+your browser, use `http://127.0.0.1:3000` instead. Both addresses are accepted by the WebSocket
+server's origin check.
+
+After rebuilding the plugin, reload the browser page. After changing `src/plugin.json`, restart
+Grafana with `docker restart mis233-grafana`.
 
 ### 4. The data source
 
@@ -207,7 +228,7 @@ The full state model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#5-error-h
 
 ## Testing
 
-| Suite                                                              | Command                                              | Result (2026-12-03)                                 |
+| Suite                                                              | Command                                              | Result (2026-12-07)                                 |
 | ------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------- |
 | Plugin unit and integration tests (Jest)                           | `npm run test:ci`                                    | **170/170** passed, 12 suites; 95.4 % line coverage |
 | Plugin end-to-end tests (Playwright, real Grafana and real server) | `npx playwright test`                                | **19/19** passed (incl. 4 accessibility scans)      |
@@ -216,7 +237,8 @@ The full state model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#5-error-h
 
 How to run each suite, what it covers, and the long-running, performance and accessibility
 measurements: [docs/TESTING.md](docs/TESTING.md). Raw outputs and screenshots are in
-[docs/evidence](docs/evidence/README.md).
+[docs/evidence](docs/evidence/README.md); the final screenshots and test outputs of 2026-12-07 are in
+[docs/evidence/final-evidence](docs/evidence/final-evidence/README.md).
 
 ## Assumptions and limitations
 
@@ -243,17 +265,25 @@ bounded memory, no secrets, Grafana bound to `127.0.0.1`, and a dependency audit
 
 These are the categories the project targets; grading is the instructor's decision.
 
-| Requirement / category                     | Where it is met                                                                                                                                                                                                                | Evidence                                                                             |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Plugin builds and runs in Grafana          | `npm run build`; loaded in Grafana 13.3.2                                                                                                                                                                                      | e2e test "plugin is installed"; [final checks](docs/evidence/final-checks)           |
-| Full name visible in the plugin            | "Developed by Özgür Keş" in the config and query editors                                                                                                                                                                       | e2e tests; [screenshots](docs/evidence/phase-h-ui/after)                             |
-| Custom Data Source Plugin (+5)             | This plugin: config editor, query editor, `query()`, `testDatasource()`                                                                                                                                                        | [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                              |
-| WebSocket-based live data (+5)             | Real WebSocket server and streaming queries (`LoadingState.Streaming`)                                                                                                                                                         | e2e tests on the wire messages; [30-minute soak](docs/evidence/phase-f-soak/run.txt) |
-| Advanced Data Source Operations (up to +5) | Live/snapshot modes, history back-fill, time-range semantics, district and metric filtering, deduplication, bounded buffers, shared connection, reconnection with gap fill, stale-data handling, connection status, validation | [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                              |
-| Good Code Quality (up to +3)               | TypeScript strict, lint, pure tested modules, shared contract with consistency checks, accessibility (WCAG AA) in both themes                                                                                                  | [TESTING.md](docs/TESTING.md)                                                        |
-| Automated Tests (+1)                       | 170 Jest + 19 Playwright + 140 `node:test` tests                                                                                                                                                                               | [final checks](docs/evidence/final-checks)                                           |
+| Requirement / category                                     | Where it is met                                                                                                                                                                                                                | Evidence                                                                                                                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plugin builds and runs in Grafana                          | `npm run build`; loaded in Grafana 13.3.2                                                                                                                                                                                      | e2e test "plugin is installed"; [final checks](docs/evidence/final-checks)                                                                                                                         |
+| Full name visible in the plugin                            | "Developed by Özgür Keş" in the config and query editors                                                                                                                                                                       | e2e tests; [final screenshots](docs/evidence/final-evidence/README.md)                                                                                                                             |
+| Screenshot of the working plugin with the developer's name | Query editor streaming live data with "Developed by Özgür Keş"; config editor with the attribution                                                                                                                             | [04-query-editor.png](docs/evidence/final-evidence/screenshots/04-query-editor.png), [01-config-editor-attribution.png](docs/evidence/final-evidence/screenshots/01-config-editor-attribution.png) |
+| README with installation and start-up instructions         | This README ([Installation and start-up](#installation-and-start-up)) and the [ws-server README](../../ws-server/README.md)                                                                                                    | —                                                                                                                                                                                                  |
+| Source code, `plugin.json` and build scripts               | `src/`, [`src/plugin.json`](src/plugin.json), `package.json` scripts (`build`, `dev`, `typecheck`, `lint`, `test:ci`) with the webpack configuration in `.config/`; ws-server `package.json` scripts                           | —                                                                                                                                                                                                  |
+| Dashboard JSON (optional)                                  | The provisioned team dashboard (`provisioning/dashboards/smart-parking-dashboard.json`) and [an example dashboard](docs/examples/smart-parking-dashboard.json)                                                                 | —                                                                                                                                                                                                  |
+| Custom Data Source Plugin (+5)                             | This plugin: config editor, query editor, `query()`, `testDatasource()`                                                                                                                                                        | [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                                                                                            |
+| WebSocket-based live data (+5)                             | Real WebSocket server and streaming queries (`LoadingState.Streaming`)                                                                                                                                                         | e2e tests on the wire messages; [30-minute soak](docs/evidence/phase-f-soak/run.txt)                                                                                                               |
+| Advanced Data Source Operations (up to +5)                 | Live/snapshot modes, history back-fill, time-range semantics, district and metric filtering, deduplication, bounded buffers, shared connection, reconnection with gap fill, stale-data handling, connection status, validation | [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                                                                                            |
+| Good Code Quality (up to +3)                               | TypeScript strict, lint, pure tested modules, shared contract with consistency checks, accessibility (WCAG AA) in both themes                                                                                                  | [TESTING.md](docs/TESTING.md)                                                                                                                                                                      |
+| Automated Tests (+1)                                       | 170 Jest + 19 Playwright + 140 `node:test` tests                                                                                                                                                                               | [final checks](docs/evidence/final-checks)                                                                                                                                                         |
+| Public GitHub repository (bonus)                           | <https://github.com/mrfurkanyilzm-code/mis233-smart-parking-grafana> (public)                                                                                                                                                  | —                                                                                                                                                                                                  |
+| Demonstration video on YouTube (+1)                        | Team video of 1–2 minutes, planned in [DEMO_GUIDE.md](docs/DEMO_GUIDE.md#4-team-video-plan-at-most-120-seconds); not yet recorded                                                                                              | —                                                                                                                                                                                                  |
 
-Screenshots and the demonstration video: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
+Both team members submit the same files separately; the team members are listed at the top of this
+README. Submission requirements, screenshots and the demonstration video:
+[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
 ## Documentation index
 

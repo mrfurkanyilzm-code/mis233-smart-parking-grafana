@@ -1,0 +1,35 @@
+{"time":"2026-12-07T06:51:43.915Z","level":"info","event":"server_started","host":"127.0.0.1","port":8080,"streamUrl":"ws://127.0.0.1:8080/v1/stream","healthUrl":"http://127.0.0.1:8080/healthz","provenance":"simulated","seed":233,"historyMinutes":360,"historyRecords":2888,"backfillMs":42,"allowedOrigins":["http://localhost:3000","http://127.0.0.1:3000"],"allowMissingOrigin":true,"maxClients":50}
+{"time":"2026-12-07T06:51:45.235Z","level":"info","event":"client_connected","clientId":"715d300b","origin":"http://127.0.0.1:3000","remoteAddress":"127.0.0.1","clients":1}
+{"time":"2026-12-07T06:51:45.252Z","level":"info","event":"client_disconnected","clientId":"715d300b","code":1000,"reason":"Connection test finished","removedSubscriptions":0,"durationMs":17,"droppedMessages":0,"clients":0}
+{"time":"2026-12-07T06:51:45.855Z","level":"info","event":"client_connected","clientId":"91719160","origin":"http://127.0.0.1:3000","remoteAddress":"127.0.0.1","clients":1}
+{"time":"2026-12-07T06:51:45.866Z","level":"info","event":"subscription_created","clientId":"91719160","subscriptionId":"q1","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625405792,"toMs":1796626305865,"maxRows":2000}}
+{"time":"2026-12-07T06:51:45.866Z","level":"info","event":"subscription_created","clientId":"91719160","subscriptionId":"q2","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625405792,"toMs":1796626305865,"maxRows":2000}}
+{"time":"2026-12-07T06:51:54.528Z","level":"info","event":"client_disconnected","clientId":"91719160","code":1001,"reason":"","removedSubscriptions":2,"durationMs":8674,"droppedMessages":0,"clients":0}
+{"time":"2026-12-07T06:51:55.043Z","level":"info","event":"client_connected","clientId":"51f8307d","origin":"http://127.0.0.1:3000","remoteAddress":"127.0.0.1","clients":1}
+{"time":"2026-12-07T06:51:55.070Z","level":"info","event":"subscription_created","clientId":"51f8307d","subscriptionId":"q1","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625414956,"toMs":1796626315068,"maxRows":2000}}
+{"time":"2026-12-07T06:51:58.532Z","level":"info","event":"subscription_removed","clientId":"51f8307d","subscriptionId":"q1"}
+{"time":"2026-12-07T06:51:58.536Z","level":"info","event":"subscription_created","clientId":"51f8307d","subscriptionId":"q2","mode":"live","intervalMs":5000,"districts":["Kadıköy"],"history":{"fromMs":1796625414956,"toMs":1796626318536,"maxRows":2000}}
+{"time":"2026-12-07T06:52:04.652Z","level":"info","event":"subscription_removed","clientId":"51f8307d","subscriptionId":"q2"}
+{"time":"2026-12-07T06:52:04.686Z","level":"info","event":"subscription_created","clientId":"51f8307d","subscriptionId":"q3","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625414956,"toMs":1796626324685,"maxRows":2000}}
+{"time":"2026-12-07T06:52:04.686Z","level":"info","event":"subscription_created","clientId":"51f8307d","subscriptionId":"q4","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625414956,"toMs":1796626324685,"maxRows":2000}}
+{"time":"2026-12-07T06:52:05.724Z","level":"info","event":"client_disconnected","clientId":"51f8307d","code":1001,"reason":"","removedSubscriptions":2,"durationMs":10681,"droppedMessages":0,"clients":0}
+{"time":"2026-12-07T06:52:06.223Z","level":"info","event":"client_connected","clientId":"afa37d4a","origin":"http://127.0.0.1:3000","remoteAddress":"127.0.0.1","clients":1}
+{"time":"2026-12-07T06:52:06.226Z","level":"info","event":"subscription_created","clientId":"afa37d4a","subscriptionId":"q1","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625426159,"toMs":1796626326226,"maxRows":2000}}
+{"time":"2026-12-07T06:52:12.580Z","level":"info","event":"shutdown_requested","reason":"SIGINT"}
+{"time":"2026-12-07T06:52:12.580Z","level":"info","event":"server_stopping","clients":1}
+{"time":"2026-12-07T06:52:12.582Z","level":"info","event":"client_disconnected","clientId":"afa37d4a","code":1001,"reason":"Server shutting down","removedSubscriptions":0,"durationMs":6359,"droppedMessages":0,"clients":0}
+{"time":"2026-12-07T06:52:12.603Z","level":"info","event":"server_stopped"}
+{"time":"2026-12-07T06:52:18.041Z","level":"info","event":"server_started","host":"127.0.0.1","port":8080,"streamUrl":"ws://127.0.0.1:8080/v1/stream","healthUrl":"http://127.0.0.1:8080/healthz","provenance":"simulated","seed":233,"historyMinutes":360,"historyRecords":2888,"backfillMs":42,"allowedOrigins":["http://localhost:3000","http://127.0.0.1:3000"],"allowMissingOrigin":true,"maxClients":50}
+{"time":"2026-12-07T06:52:19.470Z","level":"info","event":"client_connected","clientId":"52a71756","origin":"http://127.0.0.1:3000","remoteAddress":"127.0.0.1","clients":1}
+{"time":"2026-12-07T06:52:19.476Z","level":"info","event":"subscription_created","clientId":"52a71756","subscriptionId":"q1","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796626330000,"toMs":1796626339473,"maxRows":2000}}
+{"time":"2026-12-07T06:52:26.071Z","level":"info","event":"client_disconnected","clientId":"52a71756","code":1001,"reason":"","removedSubscriptions":1,"durationMs":6601,"droppedMessages":0,"clients":0}
+{"time":"2026-12-07T06:52:26.899Z","level":"info","event":"shutdown_requested","reason":"SIGINT"}
+{"time":"2026-12-07T06:52:26.899Z","level":"info","event":"server_stopping","clients":0}
+{"time":"2026-12-07T06:52:26.900Z","level":"info","event":"server_stopped"}
+{"time":"2026-12-07T06:52:27.146Z","level":"info","event":"server_started","host":"127.0.0.1","port":8080,"streamUrl":"ws://127.0.0.1:8080/v1/stream","healthUrl":"http://127.0.0.1:8080/healthz","provenance":"simulated","seed":233,"historyMinutes":360,"historyRecords":2888,"backfillMs":43,"allowedOrigins":["http://localhost:3000","http://127.0.0.1:3000"],"allowMissingOrigin":true,"maxClients":50}
+{"time":"2026-12-07T06:52:27.781Z","level":"info","event":"client_connected","clientId":"be22dc56","origin":"http://127.0.0.1:3000","remoteAddress":"127.0.0.1","clients":1}
+{"time":"2026-12-07T06:52:27.784Z","level":"info","event":"subscription_created","clientId":"be22dc56","subscriptionId":"q1","mode":"live","intervalMs":5000,"districts":"all","history":{"fromMs":1796625447723,"toMs":1796626347783,"maxRows":2000}}
+{"time":"2026-12-07T06:52:32.240Z","level":"info","event":"client_disconnected","clientId":"be22dc56","code":1001,"reason":"","removedSubscriptions":1,"durationMs":4459,"droppedMessages":0,"clients":0}
+{"time":"2026-12-07T06:52:43.256Z","level":"info","event":"shutdown_requested","reason":"SIGINT"}
+{"time":"2026-12-07T06:52:43.256Z","level":"info","event":"server_stopping","clients":0}
+{"time":"2026-12-07T06:52:43.257Z","level":"info","event":"server_stopped"}
