@@ -7,15 +7,25 @@ Grafana 13.3.2 in Docker, Chromium from Playwright). The raw outputs are in
 screenshots are in [evidence/final-evidence](evidence/final-evidence/README.md). Nothing is mocked unless a section says so: the
 integration and end-to-end tests use the real WebSocket server.
 
+**Latest results (2026-12-09, after the audit remediation of F2 and F3).** The summary table below
+shows the run on the remediation branch merged as PR #4; its outputs are in
+[evidence/audit-remediation](evidence/audit-remediation/README.md). It adds 5 server tests (outbound
+buffer limit) and 14 plugin tests (paced subscriptions and acknowledgement timeouts, 5 of them against
+the real WebSocket server). Earlier runs (2026-12-03 and 2026-12-07) counted 140 server tests,
+170 Jest tests and 19 Playwright tests; their outputs remain unchanged in the evidence folders above.
+
 ## 1. Summary
 
-| Suite                                      | Runner                             | Tests             | Result                                                                                                                                                         | Coverage (lines)                                              |
-| ------------------------------------------ | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Plugin unit and integration                | Jest 30                            | 170 in 12 suites  | 170 passed                                                                                                                                                     | 95.4 % (statements 94.9 %, branches 87.4 %, functions 96.1 %) |
-| Plugin end-to-end, including accessibility | Playwright + `@grafana/plugin-e2e` | 18 + 1 login step | 19 passed, twice in a row                                                                                                                                      | —                                                             |
-| WebSocket server                           | `node:test`                        | 140 in 30 suites  | 140 passed (also 3 × with coverage)                                                                                                                            | 98.1 % (branches 92.0 %, functions 96.0 %)                    |
-| Contract consistency                       | both packages                      | —                 | identical                                                                                                                                                      | —                                                             |
-| Static checks                              | `tsc`, ESLint, Prettier, webpack   | —                 | plugin: type check, ESLint, Prettier and production build pass; ws-server: type check and `tsc` build pass (ws-server has no ESLint or Prettier configuration) | —                                                             |
+| Suite                                      | Runner                             | Tests                                                           | Result                                                                                                                                                         | Coverage (lines)                                                  |
+| ------------------------------------------ | ---------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Plugin unit and integration                | Jest 30                            | 184 in 14 suites                                                | 184 passed                                                                                                                                                     | 95.86 % (statements 95.32 %, branches 88.17 %, functions 97.23 %) |
+| Plugin end-to-end, including accessibility | Playwright + `@grafana/plugin-e2e` | 18 + 1 login step                                               | 19 passed (2026-12-09; twice in a row on 2026-12-07)                                                                                                           | —                                                                 |
+| WebSocket server                           | `node:test`                        | 145 in 32 suites                                                | 145 passed (also with coverage)                                                                                                                                | 98.25 % (branches 92.29 %, functions 96.08 %)                     |
+| Contract consistency                       | both packages                      | 4 (`npm run contract:check`, also part of the 145 server tests) | 4 passed; contract files identical                                                                                                                             | —                                                                 |
+| Static checks                              | `tsc`, ESLint, Prettier, webpack   | —                                                               | plugin: type check, ESLint, Prettier and production build pass; ws-server: type check and `tsc` build pass (ws-server has no ESLint or Prettier configuration) | —                                                                 |
+
+In total: **348 distinct tests** (145 + 184 + 19), all passing, and **352 successful test executions**
+including the separate contract consistency run (4 tests that are also part of the server suite).
 
 ## 2. How to run the tests
 
